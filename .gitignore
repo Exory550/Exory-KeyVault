@@ -1,0 +1,7 @@
+*.kdbx
+*.kva
+*.bak
+.gradle/
+build/
+local.properties
+.idea/
