@@ -24,7 +24,6 @@ class Opened(
     val prm: KdfParams, val chachaOuter: Boolean, val transformedKey: ByteArray
 )
 
-/** Pembaca/penulis KDBX 4 (AES-256 atau ChaCha20, KDF Argon2d/Argon2id, gzip). */
 object Kdbx {
     private val SIG = hex("03D9A29A67FB4BB5")
     private val AES = hex("31C1F2E6BF714350BE5805216AFC5AFF")
@@ -43,7 +42,6 @@ object Kdbx {
         when (n) { 2 -> it.putShort(v.toShort()); 4 -> it.putInt(v.toInt()); 8 -> it.putLong(v) }
     }.array()
 
-    // ---- turunan kunci ----
     fun transform(pw: CharArray, prm: KdfParams, kdf: Argon2Fn): ByteArray {
         val pwBytes = String(pw).toByteArray()
         val composite = sha256(sha256(pwBytes))
@@ -63,7 +61,6 @@ object Kdbx {
         return c.doFinal(data)
     }
 
-    // ---- VariantDictionary ----
     private fun writeVariant(prm: KdfParams): ByteArray {
         val o = ByteArrayOutputStream()
         o.write(le(2, 0x0100))
@@ -100,8 +97,6 @@ object Kdbx {
         return KdfParams(isId, m["S"]!!, u("I").toInt(), mem.toInt(), u("P").toInt())
     }
 
-    // ---- buka ----
-    /** Mengembalikan null jika master password salah. Melempar IllegalStateException jika format tidak didukung/rusak. */
     fun open(raw: ByteArray, pw: CharArray, kdf: Argon2Fn): Opened? {
         if (raw.size < 100 || !raw.copyOfRange(0, 8).contentEquals(SIG)) error("Bukan file KDBX.")
         val bb = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
@@ -154,7 +149,6 @@ object Kdbx {
         return Opened(plain.copyOfRange(pb.position(), plain.size), bins, innerKey, prm, chacha, tk)
     }
 
-    // ---- simpan ----
     fun seal(xml: ByteArray, bins: List<ByteArray>, innerKey: ByteArray, prm: KdfParams, tk: ByteArray, chacha: Boolean): ByteArray {
         val seed = rand(32); val iv = rand(if (chacha) 12 else 16)
         val h = ByteArrayOutputStream()
@@ -185,7 +179,6 @@ object Kdbx {
     }
 }
 
-/** ChaCha20 (RFC 7539, counter awal 0) untuk stream dalam KDBX 4. */
 class ChaCha20(key: ByteArray, nonce: ByteArray) {
     private val st = IntArray(16)
     private val buf = ByteArray(64)

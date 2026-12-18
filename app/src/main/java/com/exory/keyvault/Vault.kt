@@ -19,7 +19,6 @@ data class Entry(
     val pass: String, val url: String, val notes: String
 )
 
-/** Vault berformat KDBX 4 (kompatibel KeePassDX/KeePassXC). Grup, riwayat, dan lampiran dipertahankan. */
 class Vault(private val file: File, private val kdf: Argon2Fn) {
     private val rnd = SecureRandom()
     private var doc: Document? = null
@@ -36,7 +35,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     fun exportBytes(): ByteArray = file.readBytes()
     val isOpen get() = doc != null
 
-    // ---------- XML ----------
     private fun b64(b: ByteArray) = Base64.getEncoder().encodeToString(b)
     private fun parse(xml: ByteArray): Document {
         val f = DocumentBuilderFactory.newInstance()
@@ -55,7 +53,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val h = MessageDigest.getInstance("SHA-512").digest(key64)
         return ChaCha20(h.copyOfRange(0, 32), h.copyOfRange(32, 44))
     }
-    /** Dekripsi/enkripsi semua <Value Protected="True"> sesuai urutan dokumen. */
     private fun crypt(d: Document, key64: ByteArray, enc: Boolean) {
         val cc = innerStream(key64)
         val nl = d.getElementsByTagName("Value")
@@ -78,7 +75,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         return b64(ByteArray(8) { (s ushr (8 * it)).toByte() })
     }
 
-    // ---------- entri ----------
     private fun recycleId(): String? =
         doc!!.getElementsByTagName("RecycleBinUUID").item(0)?.textContent
 
@@ -115,7 +111,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         s.appendChild(doc!!.createElement("Value").also {
             it.textContent = value; if (protect) it.setAttribute("Protected", "True")
         })
-        // sisipkan sebelum <History> bila ada
         val h = child(e, "History")
         if (h != null) e.insertBefore(s, h) else e.appendChild(s)
     }
@@ -158,7 +153,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         save()
     }
 
-    // ---------- siklus hidup ----------
     private fun template(): ByteArray {
         val now = kdbTime()
         fun times() = "<Times><CreationTime>$now</CreationTime><LastModificationTime>$now</LastModificationTime>" +
@@ -180,7 +174,6 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         save()
     }
 
-    /** true = berhasil; false = master password salah; melempar IllegalStateException bila file tak didukung. */
     fun unlock(pw: CharArray): Boolean {
         val o = Kdbx.open(file.readBytes(), pw, kdf) ?: return false
         val d = parse(o.xml)
