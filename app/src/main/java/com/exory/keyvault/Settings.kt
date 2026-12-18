@@ -12,9 +12,9 @@ class Settings(private val sp: SharedPreferences) {
     var clipSec by mutableIntStateOf(sp.getInt("clip", 30)); private set
     var secure by mutableStateOf(sp.getBoolean("secure", true)); private set
 
-    fun setTheme(v: Int) { theme = v; sp.edit().putInt("theme", v).apply() }
-    fun setLockDelay(v: Int) { lockDelay = v; sp.edit().putInt("lock", v).apply() }
-    fun setClipSec(v: Int) { clipSec = v; sp.edit().putInt("clip", v).apply() }
-    fun setSecure(v: Boolean) { secure = v; sp.edit().putBoolean("secure", v).apply() }
+    @JvmName("applyTheme") fun setTheme(v: Int) { theme = v; sp.edit().putInt("theme", v).apply() }
+    @JvmName("applyLockDelay") fun setLockDelay(v: Int) { lockDelay = v; sp.edit().putInt("lock", v).apply() }
+    @JvmName("applyClipSec") fun setClipSec(v: Int) { clipSec = v; sp.edit().putInt("clip", v).apply() }
+    @JvmName("applySecure") fun setSecure(v: Boolean) { secure = v; sp.edit().putBoolean("secure", v).apply() }
 }
 
