@@ -15,8 +15,9 @@ import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
 data class Entry(
-    val id: String, val title: String, val user: String,
-    val pass: String, val url: String, val notes: String, val group: String = ""
+    val id: String, val title: String, val user: String, val pass: String,
+    val url: String, val notes: String, val group: String = "",
+    val fav: Boolean = false, val modified: Long = 0L
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -36,11 +37,13 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     val isOpen get() = doc != null
 
     private fun b64(b: ByteArray) = Base64.getEncoder().encodeToString(b)
+
     private fun parse(xml: ByteArray): Document {
         val f = DocumentBuilderFactory.newInstance()
         try { f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) } catch (_: Exception) {}
         return f.newDocumentBuilder().parse(ByteArrayInputStream(xml))
     }
+
     private fun serialize(d: Document): ByteArray {
         val t = TransformerFactory.newInstance().newTransformer()
         t.setOutputProperty(OutputKeys.ENCODING, "UTF-8")
@@ -49,10 +52,12 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         t.transform(DOMSource(d), StreamResult(o))
         return o.toByteArray()
     }
+
     private fun innerStream(key64: ByteArray): ChaCha20 {
         val h = MessageDigest.getInstance("SHA-512").digest(key64)
         return ChaCha20(h.copyOfRange(0, 32), h.copyOfRange(32, 44))
     }
+
     private fun crypt(d: Document, key64: ByteArray, enc: Boolean) {
         val cc = innerStream(key64)
         val nl = d.getElementsByTagName("Value")
@@ -65,18 +70,75 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
             else String(cc.process(Base64.getDecoder().decode(txt.trim())))
         }
     }
+
     private fun child(e: Element, name: String): Element? {
         var n = e.firstChild
         while (n != null) { if (n is Element && n.tagName == name) return n; n = n.nextSibling }
         return null
     }
+
+    private fun el(name: String, text: String? = null): Element =
+        doc!!.createElement(name).also { if (text != null) it.textContent = text }
+
     private fun kdbTime(): String {
         val s = System.currentTimeMillis() / 1000 + 62135596800L
         return b64(ByteArray(8) { (s ushr (8 * it)).toByte() })
     }
 
+    private fun parseTime(s: String?): Long {
+        if (s.isNullOrBlank()) return 0L
+        return try {
+            val b = Base64.getDecoder().decode(s.trim())
+            if (b.size != 8) throw IllegalArgumentException()
+            var v = 0L
+            for (i in 7 downTo 0) v = (v shl 8) or (b[i].toLong() and 0xFF)
+            (v - 62135596800L) * 1000
+        } catch (_: Exception) {
+            try { java.time.Instant.parse(s.trim()).toEpochMilli() } catch (_: Exception) { 0L }
+        }
+    }
+
+    private fun times(): Element {
+        val now = kdbTime()
+        val t = el("Times")
+        for (k in listOf("CreationTime", "LastModificationTime", "LastAccessTime", "LocationChanged"))
+            t.appendChild(el(k, now))
+        t.appendChild(el("Expires", "False"))
+        t.appendChild(el("UsageCount", "0"))
+        return t
+    }
+
     private fun recycleId(): String? =
         doc!!.getElementsByTagName("RecycleBinUUID").item(0)?.textContent
+
+    private fun rootGroupEl(): Element =
+        child(doc!!.getElementsByTagName("Root").item(0) as Element, "Group")!!
+
+    private fun groupEls(): List<Element> {
+        val rb = recycleId()
+        val nl = doc!!.getElementsByTagName("Group")
+        return (0 until nl.length).map { nl.item(it) as Element }
+            .filter { rb == null || child(it, "UUID")?.textContent != rb }
+    }
+
+    private fun groupEl(name: String): Element {
+        groupEls().firstOrNull { child(it, "Name")?.textContent == name }?.let { return it }
+        val g = el("Group")
+        g.appendChild(el("UUID", b64(Kdbx.rand(16))))
+        g.appendChild(el("Name", name))
+        g.appendChild(el("IconID", "48"))
+        g.appendChild(times())
+        g.appendChild(el("IsExpanded", "True"))
+        rootGroupEl().appendChild(g)
+        return g
+    }
+
+    val groups: List<String>
+        get() = if (doc == null) emptyList()
+        else groupEls().mapNotNull { child(it, "Name")?.textContent }.distinct()
+
+    val rootName: String
+        get() = if (doc == null) "" else child(rootGroupEl(), "Name")?.textContent ?: ""
 
     private fun entryEls(): List<Element> {
         val rb = recycleId()
@@ -86,6 +148,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
             g != null && g.tagName == "Group" && (rb == null || child(g, "UUID")?.textContent != rb)
         }
     }
+
     private fun getField(e: Element, key: String): String {
         var n = e.firstChild
         while (n != null) {
@@ -95,57 +158,81 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         }
         return ""
     }
+
     private fun setField(e: Element, key: String, value: String, protect: Boolean = false) {
         var n = e.firstChild
         while (n != null) {
             if (n is Element && n.tagName == "String" && child(n, "Key")?.textContent == key) {
-                val v = child(n, "Value") ?: doc!!.createElement("Value").also { n.appendChild(it) }
+                val v = child(n, "Value") ?: el("Value").also { n.appendChild(it) }
                 v.textContent = value
                 if (protect) v.setAttribute("Protected", "True")
                 return
             }
             n = n.nextSibling
         }
-        val s = doc!!.createElement("String")
-        s.appendChild(doc!!.createElement("Key").also { it.textContent = key })
-        s.appendChild(doc!!.createElement("Value").also {
-            it.textContent = value; if (protect) it.setAttribute("Protected", "True")
-        })
+        val s = el("String")
+        s.appendChild(el("Key", key))
+        s.appendChild(el("Value", value).also { if (protect) it.setAttribute("Protected", "True") })
         val h = child(e, "History")
         if (h != null) e.insertBefore(s, h) else e.appendChild(s)
     }
+
+    private fun isFav(e: Element): Boolean =
+        (child(e, "Tags")?.textContent ?: "").split(';', ',').any { it.trim().equals("favorit", true) }
+
+    private fun setTags(e: Element, fav: Boolean) {
+        val cur = child(e, "Tags")
+        val list = (cur?.textContent ?: "").split(';', ',').map { it.trim() }
+            .filter { it.isNotEmpty() && !it.equals("favorit", true) }.toMutableList()
+        if (fav) list.add("favorit")
+        if (list.isEmpty()) {
+            if (cur != null) e.removeChild(cur)
+            return
+        }
+        val t = cur ?: el("Tags").also { n ->
+            val ts = child(e, "Times")
+            if (ts != null) e.insertBefore(n, ts) else e.appendChild(n)
+        }
+        t.textContent = list.joinToString(";")
+    }
+
     private fun toEntry(e: Element) = Entry(
         child(e, "UUID")?.textContent ?: "", getField(e, "Title"), getField(e, "UserName"),
         getField(e, "Password"), getField(e, "URL"), getField(e, "Notes"),
-        (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: ""
+        (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: "",
+        isFav(e),
+        parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent })
     )
 
     val entries: List<Entry> get() = if (doc == null) emptyList() else entryEls().map { toEntry(it) }
 
     fun upsert(x: Entry) {
-        val d = doc ?: return
+        if (doc == null) return
         val found = entryEls().firstOrNull { child(it, "UUID")?.textContent == x.id }
         val e: Element
         if (found == null) {
-            val now = kdbTime()
-            e = d.createElement("Entry")
-            e.appendChild(d.createElement("UUID").also { it.textContent = b64(Kdbx.rand(16)) })
-            e.appendChild(d.createElement("IconID").also { it.textContent = "0" })
-            val t = d.createElement("Times")
-            for (k in listOf("CreationTime", "LastModificationTime", "LastAccessTime", "LocationChanged"))
-                t.appendChild(d.createElement(k).also { it.textContent = now })
-            t.appendChild(d.createElement("Expires").also { it.textContent = "False" })
-            t.appendChild(d.createElement("UsageCount").also { it.textContent = "0" })
-            e.appendChild(t)
-            val root = d.getElementsByTagName("Root").item(0) as Element
-            child(root, "Group")!!.appendChild(e)
+            e = el("Entry")
+            e.appendChild(el("UUID", b64(Kdbx.rand(16))))
+            e.appendChild(el("IconID", "0"))
+            e.appendChild(times())
         } else {
             e = found
             child(e, "Times")?.let { t -> child(t, "LastModificationTime")?.textContent = kdbTime() }
         }
-        setField(e, "Title", x.title); setField(e, "UserName", x.user)
+        setField(e, "Title", x.title)
+        setField(e, "UserName", x.user)
         setField(e, "Password", x.pass, protect = true)
-        setField(e, "URL", x.url); setField(e, "Notes", x.notes)
+        setField(e, "URL", x.url)
+        setField(e, "Notes", x.notes)
+        setTags(e, x.fav)
+        val target = if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
+        if (e.parentNode != target) target.appendChild(e)
+        save()
+    }
+
+    fun toggleFav(id: String) {
+        val e = entryEls().firstOrNull { child(it, "UUID")?.textContent == id } ?: return
+        setTags(e, !isFav(e))
         save()
     }
 
@@ -156,7 +243,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
 
     private fun template(): ByteArray {
         val now = kdbTime()
-        fun times() = "<Times><CreationTime>$now</CreationTime><LastModificationTime>$now</LastModificationTime>" +
+        val times = "<Times><CreationTime>$now</CreationTime><LastModificationTime>$now</LastModificationTime>" +
             "<LastAccessTime>$now</LastAccessTime><ExpiryTime>$now</ExpiryTime><Expires>False</Expires>" +
             "<UsageCount>0</UsageCount><LocationChanged>$now</LocationChanged></Times>"
         return ("<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><KeePassFile><Meta>" +
@@ -164,7 +251,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
             "<DatabaseNameChanged>$now</DatabaseNameChanged><MemoryProtection><ProtectTitle>False</ProtectTitle>" +
             "<ProtectUserName>False</ProtectUserName><ProtectPassword>True</ProtectPassword>" +
             "<ProtectURL>False</ProtectURL><ProtectNotes>False</ProtectNotes></MemoryProtection></Meta>" +
-            "<Root><Group><UUID>${b64(Kdbx.rand(16))}</UUID><Name>Database</Name><IconID>48</IconID>${times()}" +
+            "<Root><Group><UUID>${b64(Kdbx.rand(16))}</UUID><Name>Database</Name><IconID>48</IconID>$times" +
             "<IsExpanded>True</IsExpanded></Group><DeletedObjects/></Root></KeePassFile>").toByteArray()
     }
 
@@ -181,6 +268,12 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         crypt(d, o.innerKey, enc = false)
         doc = d; prm = o.prm; tk = o.transformedKey; chacha = o.chachaOuter; bins = o.binaries
         return true
+    }
+
+    fun verify(pw: CharArray): Boolean {
+        val p = prm ?: return false
+        val k = tk ?: return false
+        return MessageDigest.isEqual(Kdbx.transform(pw, p, kdf), k)
     }
 
     fun lock() { doc = null; tk?.fill(0); tk = null }
@@ -219,4 +312,3 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         return String(c)
     }
 }
-
