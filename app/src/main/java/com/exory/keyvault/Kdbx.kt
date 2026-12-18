@@ -219,3 +219,4 @@ class ChaCha20(key: ByteArray, nonce: ByteArray) {
         return out
     }
 }
+

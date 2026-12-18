@@ -16,7 +16,7 @@ import javax.xml.transform.stream.StreamResult
 
 data class Entry(
     val id: String, val title: String, val user: String,
-    val pass: String, val url: String, val notes: String
+    val pass: String, val url: String, val notes: String, val group: String = ""
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -116,7 +116,8 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     }
     private fun toEntry(e: Element) = Entry(
         child(e, "UUID")?.textContent ?: "", getField(e, "Title"), getField(e, "UserName"),
-        getField(e, "Password"), getField(e, "URL"), getField(e, "Notes")
+        getField(e, "Password"), getField(e, "URL"), getField(e, "Notes"),
+        (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: ""
     )
 
     val entries: List<Entry> get() = if (doc == null) emptyList() else entryEls().map { toEntry(it) }
@@ -203,8 +204,19 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         save()
     }
 
-    fun generate(n: Int = 24): String {
-        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*-_=+?"
-        return (1..n).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
+    fun generate(n: Int = 24, upper: Boolean = true, lower: Boolean = true,
+                 digits: Boolean = true, symbols: Boolean = true): String {
+        val sets = ArrayList<String>()
+        if (upper) sets.add("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        if (lower) sets.add("abcdefghijklmnopqrstuvwxyz")
+        if (digits) sets.add("0123456789")
+        if (symbols) sets.add("!@#$%^&*-_=+?")
+        if (sets.isEmpty()) sets.add("abcdefghijklmnopqrstuvwxyz")
+        val all = sets.joinToString("")
+        val c = CharArray(n) { all[rnd.nextInt(all.length)] }
+        sets.forEachIndexed { i, s -> if (i < n) c[i] = s[rnd.nextInt(s.length)] }
+        for (i in n - 1 downTo 1) { val j = rnd.nextInt(i + 1); val x = c[i]; c[i] = c[j]; c[j] = x }
+        return String(c)
     }
 }
+
