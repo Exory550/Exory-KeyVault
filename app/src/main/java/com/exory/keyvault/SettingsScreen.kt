@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -164,7 +167,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
     val bioOk = Bio.available(ctx)
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.menu_settings)) },
-            navigationIcon = { TextButton(onClick = onBack) { Text("←", style = MaterialTheme.typography.titleLarge) } })
+            navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Text("←", fontSize = 28.sp) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Section(stringResource(R.string.sec_appearance))
@@ -207,8 +210,9 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 1.2")
+            Text("Exory KeyVault 1.3")
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))
         }
     }

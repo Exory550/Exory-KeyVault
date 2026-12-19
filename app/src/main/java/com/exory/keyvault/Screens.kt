@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -56,12 +58,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -84,8 +90,8 @@ fun strengthBits(p: String): Double {
 }
 
 @Composable
-fun StrengthBar(p: String) {
-    val bits = strengthBits(p)
+fun StrengthBar(p: String, bitsOverride: Double? = null) {
+    val bits = bitsOverride ?: strengthBits(p)
     val frac = (bits / 100.0).coerceIn(0.0, 1.0).toFloat()
     val label: String
     val color: Color
@@ -101,6 +107,19 @@ fun StrengthBar(p: String) {
             Box(Modifier.fillMaxWidth(frac).height(6.dp).clip(CircleShape).background(color))
         }
         Text(stringResource(R.string.strength_label, label), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+fun EntryAvatar(title: String, bmp: ImageBitmap?, size: Dp = 40.dp) {
+    if (bmp != null) {
+        Image(bitmap = bmp, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size).clip(CircleShape))
+    } else {
+        Box(Modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center) {
+            Text(title.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
@@ -249,6 +268,10 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         if (uri != null) ctx.contentResolver.openOutputStream(uri)?.use { it.write(vault.exportBytes()) }
     }
     val groups = remember(tick) { vault.groups }
+    val iconMap = remember(tick) { vault.icons }
+    val bmpCache = remember(tick) { HashMap<String, ImageBitmap?>() }
+    fun iconBmp(id: String): ImageBitmap? =
+        if (id.isEmpty()) null else bmpCache.getOrPut(id) { iconMap[id]?.let { IconUtil.decode(it) } }
     val items = remember(tick, query, group, onlyFav, st.sort) {
         val cmp: Comparator<Entry> =
             if (st.sort == 1) compareByDescending<Entry> { it.modified } else compareBy<Entry> { it.title.lowercase() }
@@ -262,7 +285,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         topBar = {
             TopAppBar(title = { Text("Exory KeyVault") }, actions = {
                 Box {
-                    TextButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(56.dp)) { Text("⋮", fontSize = 32.sp) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
@@ -272,7 +295,9 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                 }
             })
         },
-        floatingActionButton = { FloatingActionButton(onClick = { adding = true }) { Text("+") } }
+        floatingActionButton = {
+            FloatingActionButton(onClick = { adding = true }, modifier = Modifier.size(72.dp)) { Text("+", fontSize = 36.sp) }
+        }
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp)) {
             OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search_hint)) },
@@ -297,18 +322,15 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                 items(items, key = { it.id }) { e ->
                     Card(Modifier.fillMaxWidth().clickable { selected = e }) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                                contentAlignment = Alignment.Center) {
-                                Text(e.title.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
-                            }
+                            EntryAvatar(e.title, iconBmp(e.icon), 44.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(e.title, style = MaterialTheme.typography.titleMedium)
                                 Text(e.user, style = MaterialTheme.typography.bodySmall)
                                 if (e.group.isNotBlank()) Text("📁 ${e.group}", style = MaterialTheme.typography.labelSmall)
                             }
-                            TextButton(onClick = { vault.toggleFav(e.id); tick++ }) {
-                                Text(if (e.fav) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+                            IconButton(onClick = { vault.toggleFav(e.id); tick++ }, modifier = Modifier.size(48.dp)) {
+                                Text(if (e.fav) "★" else "☆", fontSize = 28.sp)
                             }
                         }
                     }
@@ -317,23 +339,29 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         }
     }
     selected?.let { e ->
-        DetailDialog(e, st.clipSec, onClose = { selected = null },
+        DetailDialog(e, st.clipSec, iconBmp(e.icon), onClose = { selected = null },
             onEdit = { editing = e; selected = null },
             onDelete = { vault.remove(e.id); selected = null; tick++ })
     }
     if (adding || editing != null) {
-        EditDialog(vault, editing, group, onDismiss = { adding = false; editing = null },
-            onSave = { vault.upsert(it); adding = false; editing = null; tick++ })
+        EditDialog(vault, editing, group, st.clipSec, onDismiss = { adding = false; editing = null },
+            onSave = { en, ic -> vault.upsert(en, ic); adding = false; editing = null; tick++ })
     }
-    if (showGen) GeneratorDialog(vault, st.clipSec) { showGen = false }
+    if (showGen) GeneratorDialog(vault, st.clipSec, null) { showGen = false }
 }
 
 @Composable
-fun DetailDialog(e: Entry, clipSec: Int, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val ctx = LocalContext.current
     var show by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = onClose, title = { Text((if (e.fav) "★ " else "") + e.title) },
+    AlertDialog(onDismissRequest = onClose, title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EntryAvatar(e.title, bmp, 40.dp)
+                Spacer(Modifier.width(12.dp))
+                Text((if (e.fav) "★ " else "") + e.title)
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.lbl_user, e.user))
@@ -372,7 +400,9 @@ fun DetailDialog(e: Entry, clipSec: Int, onClose: () -> Unit, onEdit: () -> Unit
 }
 
 @Composable
-fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: () -> Unit, onSave: (Entry) -> Unit) {
+fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int,
+               onDismiss: () -> Unit, onSave: (Entry, ByteArray?) -> Unit) {
+    val ctx = LocalContext.current
     var title by remember { mutableStateOf(initial?.title ?: "") }
     var user by remember { mutableStateOf(initial?.user ?: "") }
     var pass by remember { mutableStateOf(initial?.pass ?: "") }
@@ -383,17 +413,54 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: (
     var newGroup by remember { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
     var showPw by remember { mutableStateOf(false) }
+    var showGen by remember { mutableStateOf(false) }
+    var newIcon by remember { mutableStateOf<ByteArray?>(null) }
+    var iconCleared by remember { mutableStateOf(false) }
+    var iconErr by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val b = IconUtil.fromUri(ctx, uri)
+            if (b != null) {
+                newIcon = b
+                iconCleared = false
+                iconErr = false
+            } else {
+                iconErr = true
+            }
+        }
+    }
+    val preview: ImageBitmap? = remember(newIcon, iconCleared) {
+        val nb = newIcon
+        if (nb != null) IconUtil.decode(nb)
+        else if (iconCleared || initial == null || initial.icon.isEmpty()) null
+        else vault.icons[initial.icon]?.let { IconUtil.decode(it) }
+    }
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) stringResource(R.string.title_new_entry) else stringResource(R.string.title_edit_entry)) },
+        title = { Text(stringResource(if (initial == null) R.string.title_new_entry else R.string.title_edit_entry)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    EntryAvatar(title.ifBlank { "?" }, preview, 56.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+                            Text(stringResource(R.string.btn_pick_icon))
+                        }
+                        if (preview != null) {
+                            TextButton(onClick = { newIcon = null; iconCleared = true }) {
+                                Text(stringResource(R.string.btn_remove_icon))
+                            }
+                        }
+                    }
+                }
+                if (iconErr) Text(stringResource(R.string.err_icon), color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.f_title)) }, singleLine = true)
                 OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.f_user)) }, singleLine = true)
                 OutlinedTextField(pass, { pass = it }, label = { Text(stringResource(R.string.f_password)) }, singleLine = true,
                     visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = { TextButton(onClick = { showPw = !showPw }) { Text(if (showPw) "🙈" else "👁") } })
                 StrengthBar(pass)
-                TextButton(onClick = { pass = vault.generate() }) { Text(stringResource(R.string.btn_generate)) }
+                TextButton(onClick = { showGen = true }) { Text(stringResource(R.string.btn_generate)) }
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true)
                 OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.f_notes)) })
                 Spacer(Modifier.height(8.dp))
@@ -413,45 +480,89 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: (
         },
         confirmButton = {
             TextButton(enabled = title.isNotBlank(), onClick = {
-                onSave(Entry(initial?.id ?: UUID.randomUUID().toString(),
-                    title.trim(), user.trim(), pass, url.trim(), notes.trim(),
-                    if (newGroup.isNotBlank()) newGroup.trim() else group, fav))
+                onSave(
+                    Entry(initial?.id ?: UUID.randomUUID().toString(),
+                        title.trim(), user.trim(), pass, url.trim(), notes.trim(),
+                        if (newGroup.isNotBlank()) newGroup.trim() else group, fav,
+                        icon = if (iconCleared) "" else (initial?.icon ?: "")),
+                    newIcon)
             }) { Text(stringResource(R.string.btn_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } })
+    if (showGen) GeneratorDialog(vault, clipSec, { pass = it }) { showGen = false }
 }
 
 @Composable
-fun GeneratorDialog(vault: Vault, clipSec: Int, onClose: () -> Unit) {
+fun GeneratorDialog(vault: Vault, clipSec: Int, onUse: ((String) -> Unit)?, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    val words = remember {
+        ctx.resources.openRawResource(R.raw.eff_wordlist).bufferedReader().use { it.readLines() }
+            .map { it.trim() }.filter { it.isNotEmpty() }
+    }
+    var phrase by remember { mutableStateOf(false) }
     var len by remember { mutableIntStateOf(20) }
     var up by remember { mutableStateOf(true) }
     var lo by remember { mutableStateOf(true) }
     var di by remember { mutableStateOf(true) }
     var sy by remember { mutableStateOf(true) }
+    var count by remember { mutableIntStateOf(5) }
+    var sep by remember { mutableStateOf("-") }
+    var cap by remember { mutableStateOf(false) }
+    var num by remember { mutableStateOf(false) }
     var out by remember { mutableStateOf("") }
-    LaunchedEffect(len, up, lo, di, sy) { out = vault.generate(len, up, lo, di, sy) }
+    fun regen() {
+        out = if (phrase) Gen.passphrase(words, count, sep, cap, num) else vault.generate(len, up, lo, di, sy)
+    }
+    LaunchedEffect(phrase, len, up, lo, di, sy, count, sep, cap, num) { regen() }
     AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.menu_generator)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.gen_mode_chars), !phrase) { phrase = false }
+                    Chip(stringResource(R.string.gen_mode_phrase), phrase) { phrase = true }
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(out, style = MaterialTheme.typography.titleMedium)
-                StrengthBar(out)
+                StrengthBar(out, if (phrase) Gen.phraseBits(words.size, count, num) else null)
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.gen_length, len))
-                Slider(value = len.toFloat(), onValueChange = { len = it.toInt() }, valueRange = 8f..64f)
-                CheckRow(stringResource(R.string.gen_upper), up) { up = it }
-                CheckRow(stringResource(R.string.gen_lower), lo) { lo = it }
-                CheckRow(stringResource(R.string.gen_digits), di) { di = it }
-                CheckRow(stringResource(R.string.gen_symbols), sy) { sy = it }
+                if (phrase) {
+                    Text(stringResource(R.string.gen_words, count))
+                    Slider(value = count.toFloat(), onValueChange = { count = it.toInt() },
+                        valueRange = 3f..12f, steps = 8)
+                    Text(stringResource(R.string.gen_sep))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("-", ".", "_", " ").forEach { sp ->
+                            Chip(if (sp == " ") "␣" else sp, sep == sp) { sep = sp }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    CheckRow(stringResource(R.string.gen_capitalize), cap) { cap = it }
+                    CheckRow(stringResource(R.string.gen_add_number), num) { num = it }
+                } else {
+                    Text(stringResource(R.string.gen_length, len))
+                    Slider(value = len.toFloat(), onValueChange = { len = it.toInt() },
+                        valueRange = 8f..64f, steps = 55)
+                    CheckRow(stringResource(R.string.gen_upper), up) { up = it }
+                    CheckRow(stringResource(R.string.gen_lower), lo) { lo = it }
+                    CheckRow(stringResource(R.string.gen_digits), di) { di = it }
+                    CheckRow(stringResource(R.string.gen_symbols), sy) { sy = it }
+                }
+                Row {
+                    TextButton(onClick = { regen() }) { Text(stringResource(R.string.btn_regen)) }
+                    if (onUse != null) {
+                        TextButton(onClick = { copySecret(ctx, out, clipSec) }) { Text(stringResource(R.string.btn_copy)) }
+                    }
+                }
             }
         },
-        confirmButton = { TextButton(onClick = { copySecret(ctx, out, clipSec) }) { Text(stringResource(R.string.btn_copy)) } },
-        dismissButton = {
-            Row {
-                TextButton(onClick = { out = vault.generate(len, up, lo, di, sy) }) { Text(stringResource(R.string.btn_regen)) }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) }
+        confirmButton = {
+            if (onUse != null) {
+                TextButton(onClick = { onUse(out); onClose() }) { Text(stringResource(R.string.btn_use)) }
+            } else {
+                TextButton(onClick = { copySecret(ctx, out, clipSec) }) { Text(stringResource(R.string.btn_copy)) }
             }
-        })
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
 }
 
 fun errText(ctx: Context, e: Exception): String {

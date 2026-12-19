@@ -116,4 +116,15 @@
     <string name="err_truncated">File terpotong.</string>
     <string name="err_block">Blok data rusak.</string>
     <string name="err_inner">Stream dalam tidak didukung (butuh ChaCha20).</string>
+    <string name="btn_pick_icon">Pilih gambar ikon</string>
+    <string name="btn_remove_icon">Hapus ikon</string>
+    <string name="err_icon">Gambar tidak bisa dibaca.</string>
+    <string name="gen_mode_chars">Karakter</string>
+    <string name="gen_mode_phrase">Frasa sandi</string>
+    <string name="gen_words">Jumlah kata: %1$d</string>
+    <string name="gen_sep">Pemisah</string>
+    <string name="gen_capitalize">Awali kata dengan huruf besar</string>
+    <string name="gen_add_number">Tambahkan angka</string>
+    <string name="btn_use">Gunakan</string>
+    <string name="about_wordlist">Kata frasa sandi: EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

@@ -116,4 +116,15 @@
     <string name="err_truncated">Die Datei ist abgeschnitten.</string>
     <string name="err_block">Ein Datenblock ist beschädigt.</string>
     <string name="err_inner">Innerer Stream nicht unterstützt (ChaCha20 erforderlich).</string>
+    <string name="btn_pick_icon">Symbolbild wählen</string>
+    <string name="btn_remove_icon">Symbol entfernen</string>
+    <string name="err_icon">Das Bild konnte nicht gelesen werden.</string>
+    <string name="gen_mode_chars">Zeichen</string>
+    <string name="gen_mode_phrase">Passphrase</string>
+    <string name="gen_words">Wörter: %1$d</string>
+    <string name="gen_sep">Trennzeichen</string>
+    <string name="gen_capitalize">Wörter großschreiben</string>
+    <string name="gen_add_number">Zahl anhängen</string>
+    <string name="btn_use">Verwenden</string>
+    <string name="about_wordlist">Passphrase-Wörter: EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

@@ -116,4 +116,15 @@
     <string name="err_truncated">Le fichier est tronqué.</string>
     <string name="err_block">Un bloc de données est corrompu.</string>
     <string name="err_inner">Flux interne non pris en charge (ChaCha20 requis).</string>
+    <string name="btn_pick_icon">Choisir une image d\'icône</string>
+    <string name="btn_remove_icon">Supprimer l\'icône</string>
+    <string name="err_icon">Impossible de lire cette image.</string>
+    <string name="gen_mode_chars">Caractères</string>
+    <string name="gen_mode_phrase">Phrase secrète</string>
+    <string name="gen_words">Mots : %1$d</string>
+    <string name="gen_sep">Séparateur</string>
+    <string name="gen_capitalize">Mettre une majuscule aux mots</string>
+    <string name="gen_add_number">Ajouter un chiffre</string>
+    <string name="btn_use">Utiliser</string>
+    <string name="about_wordlist">Mots de la phrase : EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

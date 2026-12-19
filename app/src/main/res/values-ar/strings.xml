@@ -116,4 +116,15 @@
     <string name="err_truncated">الملف مقطوع.</string>
     <string name="err_block">كتلة بيانات تالفة.</string>
     <string name="err_inner">التدفق الداخلي غير مدعوم (يتطلب ChaCha20).</string>
+    <string name="btn_pick_icon">اختيار صورة الأيقونة</string>
+    <string name="btn_remove_icon">إزالة الأيقونة</string>
+    <string name="err_icon">تعذّرت قراءة الصورة.</string>
+    <string name="gen_mode_chars">أحرف</string>
+    <string name="gen_mode_phrase">عبارة مرور</string>
+    <string name="gen_words">الكلمات: %1$d</string>
+    <string name="gen_sep">الفاصل</string>
+    <string name="gen_capitalize">بدء الكلمات بحرف كبير</string>
+    <string name="gen_add_number">إضافة رقم</string>
+    <string name="btn_use">استخدام</string>
+    <string name="about_wordlist">كلمات العبارة: EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

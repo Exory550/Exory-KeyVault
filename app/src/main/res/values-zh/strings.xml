@@ -116,4 +116,15 @@
     <string name="err_truncated">文件不完整。</string>
     <string name="err_block">数据块已损坏。</string>
     <string name="err_inner">不支持的内部流（需要 ChaCha20）。</string>
+    <string name="btn_pick_icon">选择图标图片</string>
+    <string name="btn_remove_icon">移除图标</string>
+    <string name="err_icon">无法读取该图片。</string>
+    <string name="gen_mode_chars">字符</string>
+    <string name="gen_mode_phrase">口令短语</string>
+    <string name="gen_words">单词数：%1$d</string>
+    <string name="gen_sep">分隔符</string>
+    <string name="gen_capitalize">单词首字母大写</string>
+    <string name="gen_add_number">添加数字</string>
+    <string name="btn_use">使用</string>
+    <string name="about_wordlist">口令词表：EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

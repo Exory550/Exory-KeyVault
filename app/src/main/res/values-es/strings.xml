@@ -116,4 +116,15 @@
     <string name="err_truncated">El archivo está truncado.</string>
     <string name="err_block">Un bloque de datos está dañado.</string>
     <string name="err_inner">Flujo interno no admitido (se requiere ChaCha20).</string>
+    <string name="btn_pick_icon">Elegir imagen de icono</string>
+    <string name="btn_remove_icon">Quitar icono</string>
+    <string name="err_icon">No se pudo leer esa imagen.</string>
+    <string name="gen_mode_chars">Caracteres</string>
+    <string name="gen_mode_phrase">Frase de contraseña</string>
+    <string name="gen_words">Palabras: %1$d</string>
+    <string name="gen_sep">Separador</string>
+    <string name="gen_capitalize">Palabras con mayúscula inicial</string>
+    <string name="gen_add_number">Añadir un número</string>
+    <string name="btn_use">Usar</string>
+    <string name="about_wordlist">Palabras de la frase: EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>

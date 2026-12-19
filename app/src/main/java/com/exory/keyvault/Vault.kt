@@ -17,7 +17,7 @@ import javax.xml.transform.stream.StreamResult
 data class Entry(
     val id: String, val title: String, val user: String, val pass: String,
     val url: String, val notes: String, val group: String = "",
-    val fav: Boolean = false, val modified: Long = 0L
+    val fav: Boolean = false, val modified: Long = 0L, val icon: String = ""
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -201,12 +201,73 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         getField(e, "Password"), getField(e, "URL"), getField(e, "Notes"),
         (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: "",
         isFav(e),
-        parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent })
+        parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent }),
+        child(e, "CustomIconUUID")?.textContent ?: ""
     )
+
+    val icons: Map<String, ByteArray>
+        get() {
+            val d = doc ?: return emptyMap()
+            val nl = d.getElementsByTagName("Icon")
+            val m = HashMap<String, ByteArray>()
+            for (i in 0 until nl.length) {
+                val e = nl.item(i) as Element
+                val u = child(e, "UUID")?.textContent
+                val data = child(e, "Data")?.textContent
+                if (u != null && data != null) {
+                    try { m[u] = Base64.getMimeDecoder().decode(data.trim()) } catch (_: Exception) {}
+                }
+            }
+            return m
+        }
+
+    private fun customIconsEl(): Element {
+        val meta = doc!!.getElementsByTagName("Meta").item(0) as Element
+        return child(meta, "CustomIcons") ?: el("CustomIcons").also { meta.appendChild(it) }
+    }
+
+    private fun addIcon(png: ByteArray): String {
+        val data = b64(png)
+        val ci = customIconsEl()
+        var n = ci.firstChild
+        while (n != null) {
+            if (n is Element && n.tagName == "Icon" && child(n, "Data")?.textContent?.trim() == data)
+                return child(n, "UUID")!!.textContent
+            n = n.nextSibling
+        }
+        val id = b64(Kdbx.rand(16))
+        val ic = el("Icon")
+        ic.appendChild(el("UUID", id))
+        ic.appendChild(el("Data", data))
+        ci.appendChild(ic)
+        return id
+    }
+
+    private fun setIconRef(e: Element, id: String) {
+        child(e, "CustomIconUUID")?.let { e.removeChild(it) }
+        if (id.isBlank()) return
+        val n = el("CustomIconUUID", id)
+        val base = child(e, "IconID")
+        if (base != null) e.insertBefore(n, base.nextSibling) else e.insertBefore(n, e.firstChild)
+    }
+
+    private fun dropIconIfUnused(id: String) {
+        if (id.isBlank()) return
+        val d = doc ?: return
+        val refs = d.getElementsByTagName("CustomIconUUID")
+        for (i in 0 until refs.length) if (refs.item(i).textContent == id) return
+        val ci = d.getElementsByTagName("CustomIcons").item(0) as? Element ?: return
+        var n = ci.firstChild
+        while (n != null) {
+            val next = n.nextSibling
+            if (n is Element && n.tagName == "Icon" && child(n, "UUID")?.textContent == id) ci.removeChild(n)
+            n = next
+        }
+    }
 
     val entries: List<Entry> get() = if (doc == null) emptyList() else entryEls().map { toEntry(it) }
 
-    fun upsert(x: Entry) {
+    fun upsert(x: Entry, newIcon: ByteArray? = null) {
         if (doc == null) return
         val found = entryEls().firstOrNull { child(it, "UUID")?.textContent == x.id }
         val e: Element
@@ -225,8 +286,12 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         setField(e, "URL", x.url)
         setField(e, "Notes", x.notes)
         setTags(e, x.fav)
+        val oldIcon = child(e, "CustomIconUUID")?.textContent ?: ""
+        val iconId = if (newIcon != null) addIcon(newIcon) else x.icon
+        setIconRef(e, iconId)
         val target = if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
         if (e.parentNode != target) target.appendChild(e)
+        if (oldIcon != iconId) dropIconIfUnused(oldIcon)
         save()
     }
 
@@ -237,7 +302,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     }
 
     fun remove(id: String) {
-        entryEls().firstOrNull { child(it, "UUID")?.textContent == id }?.let { it.parentNode.removeChild(it) }
+        val e = entryEls().firstOrNull { child(it, "UUID")?.textContent == id } ?: return
+        val icon = child(e, "CustomIconUUID")?.textContent ?: ""
+        e.parentNode.removeChild(e)
+        dropIconIfUnused(icon)
         save()
     }
 

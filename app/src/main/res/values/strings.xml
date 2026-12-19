@@ -116,4 +116,15 @@
     <string name="err_truncated">The file is truncated.</string>
     <string name="err_block">A data block is corrupted.</string>
     <string name="err_inner">Unsupported inner stream (ChaCha20 required).</string>
+    <string name="btn_pick_icon">Choose icon image</string>
+    <string name="btn_remove_icon">Remove icon</string>
+    <string name="err_icon">Couldn\'t read that image.</string>
+    <string name="gen_mode_chars">Characters</string>
+    <string name="gen_mode_phrase">Passphrase</string>
+    <string name="gen_words">Words: %1$d</string>
+    <string name="gen_sep">Separator</string>
+    <string name="gen_capitalize">Capitalize words</string>
+    <string name="gen_add_number">Add a number</string>
+    <string name="btn_use">Use</string>
+    <string name="about_wordlist">Passphrase words: EFF Long Wordlist (CC BY 3.0 US)</string>
 </resources>
