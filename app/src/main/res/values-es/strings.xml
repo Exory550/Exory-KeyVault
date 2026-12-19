@@ -127,4 +127,13 @@
     <string name="gen_add_number">Añadir un número</string>
     <string name="btn_use">Usar</string>
     <string name="about_wordlist">Palabras de la frase: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Bloquear al apagar la pantalla</string>
+    <string name="err_wait">Demasiados intentos. Inténtalo de nuevo en %1$d s.</string>
+    <string name="gen_no_ambiguous">Evitar caracteres ambiguos (l, 1, I, O, 0)</string>
+    <string name="menu_import">Importar .kdbx</string>
+    <string name="import_title">¿Reemplazar la bóveda actual?</string>
+    <string name="import_msg">El archivo importado reemplaza la bóveda de esta app. Se conserva una copia de la actual. Tendrás que desbloquearla con la contraseña maestra del archivo importado.</string>
+    <string name="btn_replace">Reemplazar</string>
+    <string name="snack_deleted">Entrada eliminada</string>
+    <string name="btn_undo">Deshacer</string>
 </resources>

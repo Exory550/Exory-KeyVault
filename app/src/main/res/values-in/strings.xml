@@ -127,4 +127,13 @@
     <string name="gen_add_number">Tambahkan angka</string>
     <string name="btn_use">Gunakan</string>
     <string name="about_wordlist">Kata frasa sandi: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Kunci saat layar mati</string>
+    <string name="err_wait">Terlalu banyak percobaan. Coba lagi dalam %1$d dtk.</string>
+    <string name="gen_no_ambiguous">Hindari karakter yang mirip (l, 1, I, O, 0)</string>
+    <string name="menu_import">Impor .kdbx</string>
+    <string name="import_title">Ganti vault saat ini?</string>
+    <string name="import_msg">File yang diimpor akan menggantikan vault di aplikasi ini. Cadangan vault saat ini tetap disimpan. Kamu perlu membukanya dengan master password milik file yang diimpor.</string>
+    <string name="btn_replace">Ganti</string>
+    <string name="snack_deleted">Entri dihapus</string>
+    <string name="btn_undo">Urungkan</string>
 </resources>

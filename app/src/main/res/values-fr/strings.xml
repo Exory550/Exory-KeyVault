@@ -127,4 +127,13 @@
     <string name="gen_add_number">Ajouter un chiffre</string>
     <string name="btn_use">Utiliser</string>
     <string name="about_wordlist">Mots de la phrase : EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Verrouiller à l\'extinction de l\'écran</string>
+    <string name="err_wait">Trop de tentatives. Réessayez dans %1$d s.</string>
+    <string name="gen_no_ambiguous">Éviter les caractères ambigus (l, 1, I, O, 0)</string>
+    <string name="menu_import">Importer .kdbx</string>
+    <string name="import_title">Remplacer le coffre actuel ?</string>
+    <string name="import_msg">Le fichier importé remplace le coffre de cette app. Une copie de l\'actuel est conservée. Vous devrez le déverrouiller avec le mot de passe principal du fichier importé.</string>
+    <string name="btn_replace">Remplacer</string>
+    <string name="snack_deleted">Entrée supprimée</string>
+    <string name="btn_undo">Annuler</string>
 </resources>

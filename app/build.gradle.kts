@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+val ksPath = System.getenv("KS_FILE") ?: ""
+val hasKs = ksPath.isNotEmpty() && file(ksPath).exists()
+
 android {
     namespace = "com.exory.keyvault"
     compileSdk = 34
@@ -9,8 +12,29 @@ android {
         applicationId = "com.exory.keyvault"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "1.3"
+    }
+    signingConfigs {
+        if (hasKs) {
+            create("fixed") {
+                storeFile = file(ksPath)
+                storeType = "pkcs12"
+                storePassword = System.getenv("KS_PASSWORD")
+                keyAlias = System.getenv("KS_ALIAS")
+                keyPassword = System.getenv("KS_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            signingConfig = if (hasKs) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
+        }
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

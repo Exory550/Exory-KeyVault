@@ -1,9 +1,12 @@
 package com.exory.keyvault
 
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import java.io.File
 import java.util.Locale
@@ -41,6 +45,11 @@ class MainActivity : FragmentActivity() {
     private lateinit var settings: Settings
     private val unlocked = mutableStateOf(false)
     private var stoppedAt = 0L
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (settings.screenOff) lockNow()
+        }
+    }
 
     override fun attachBaseContext(base: Context) {
         val lang = base.getSharedPreferences("kv", Context.MODE_PRIVATE).getString("lang", "") ?: ""
@@ -71,6 +80,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         settings = Settings(getSharedPreferences("kv", Context.MODE_PRIVATE))
         applySecure()
+        ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         vault = Vault(File(filesDir, "vault.kdbx"), argon2ktFn())
         setContent {
             val ctx = LocalContext.current
@@ -90,6 +100,11 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(screenOffReceiver)
     }
 
     override fun onStop() {

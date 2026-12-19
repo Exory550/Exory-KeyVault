@@ -127,4 +127,13 @@
     <string name="gen_add_number">إضافة رقم</string>
     <string name="btn_use">استخدام</string>
     <string name="about_wordlist">كلمات العبارة: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">القفل عند إطفاء الشاشة</string>
+    <string name="err_wait">محاولات كثيرة. أعد المحاولة بعد %1$d ث.</string>
+    <string name="gen_no_ambiguous">تجنّب الأحرف المتشابهة (l, 1, I, O, 0)</string>
+    <string name="menu_import">استيراد .kdbx</string>
+    <string name="import_title">استبدال الخزنة الحالية؟</string>
+    <string name="import_msg">سيحل الملف المستورد محل الخزنة في هذا التطبيق. يُحتفظ بنسخة احتياطية من الحالية. ستحتاج إلى فتحه بكلمة المرور الرئيسية للملف المستورد.</string>
+    <string name="btn_replace">استبدال</string>
+    <string name="snack_deleted">تم حذف الإدخال</string>
+    <string name="btn_undo">تراجع</string>
 </resources>

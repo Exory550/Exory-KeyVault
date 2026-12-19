@@ -366,12 +366,14 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     }
 
     fun generate(n: Int = 24, upper: Boolean = true, lower: Boolean = true,
-                 digits: Boolean = true, symbols: Boolean = true): String {
+                 digits: Boolean = true, symbols: Boolean = true, avoidAmbiguous: Boolean = false): String {
+        val amb = "Il1O0o|"
+        fun clean(x: String) = if (avoidAmbiguous) x.filter { it !in amb } else x
         val sets = ArrayList<String>()
-        if (upper) sets.add("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        if (lower) sets.add("abcdefghijklmnopqrstuvwxyz")
-        if (digits) sets.add("0123456789")
-        if (symbols) sets.add("!@#$%^&*-_=+?")
+        if (upper) sets.add(clean("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+        if (lower) sets.add(clean("abcdefghijklmnopqrstuvwxyz"))
+        if (digits) sets.add(clean("0123456789"))
+        if (symbols) sets.add(clean("!@#$%^&*-_=+?"))
         if (sets.isEmpty()) sets.add("abcdefghijklmnopqrstuvwxyz")
         val all = sets.joinToString("")
         val c = CharArray(n) { all[rnd.nextInt(all.length)] }

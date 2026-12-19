@@ -127,4 +127,13 @@
     <string name="gen_add_number">Zahl anhängen</string>
     <string name="btn_use">Verwenden</string>
     <string name="about_wordlist">Passphrase-Wörter: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Beim Ausschalten des Bildschirms sperren</string>
+    <string name="err_wait">Zu viele Versuche. Erneut versuchen in %1$d s.</string>
+    <string name="gen_no_ambiguous">Mehrdeutige Zeichen vermeiden (l, 1, I, O, 0)</string>
+    <string name="menu_import">.kdbx importieren</string>
+    <string name="import_title">Aktuellen Tresor ersetzen?</string>
+    <string name="import_msg">Die importierte Datei ersetzt den Tresor in dieser App. Eine Sicherung des aktuellen bleibt erhalten. Du musst ihn mit dem Master-Passwort der importierten Datei entsperren.</string>
+    <string name="btn_replace">Ersetzen</string>
+    <string name="snack_deleted">Eintrag gelöscht</string>
+    <string name="btn_undo">Rückgängig</string>
 </resources>

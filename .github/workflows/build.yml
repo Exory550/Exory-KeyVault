@@ -15,8 +15,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon
+      - name: Siapkan keystore
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "Memakai kunci tanda tangan tetap"
+          else
+            echo "Secret KS_B64 belum ada, memakai kunci debug"
+          fi
+      - run: gradle assembleRelease --no-daemon
+        env:
+          KS_FILE: ${{ runner.temp }}/release.p12
+          KS_PASSWORD: ${{ secrets.KS_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
       - uses: actions/upload-artifact@v4
         with:
           name: Exory-KeyVault-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk

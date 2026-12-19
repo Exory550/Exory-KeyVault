@@ -196,6 +196,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             Choice(stringResource(R.string.clip_title),
                 listOf(stringResource(R.string.clip_15) to 15, stringResource(R.string.clip_30) to 30, stringResource(R.string.clip_60) to 60, stringResource(R.string.clip_never) to 0),
                 st.clipSec) { st.changeClipSec(it) }
+            SwitchRow(stringResource(R.string.lock_screen_off), st.screenOff) { st.changeScreenOff(it) }
             SwitchRow(stringResource(R.string.secure_switch), st.secure) { st.changeSecure(it); onSecureChanged() }
             OutlinedButton(onClick = { showMaster = true }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 Text(stringResource(R.string.btn_change_master))

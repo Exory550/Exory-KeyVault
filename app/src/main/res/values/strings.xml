@@ -127,4 +127,13 @@
     <string name="gen_add_number">Add a number</string>
     <string name="btn_use">Use</string>
     <string name="about_wordlist">Passphrase words: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Lock when the screen turns off</string>
+    <string name="err_wait">Too many attempts. Try again in %1$d s.</string>
+    <string name="gen_no_ambiguous">Avoid ambiguous characters (l, 1, I, O, 0)</string>
+    <string name="menu_import">Import .kdbx</string>
+    <string name="import_title">Replace the current vault?</string>
+    <string name="import_msg">The imported file replaces the vault in this app. A backup of the current one is kept. You will need to unlock it with the imported file\'s master password.</string>
+    <string name="btn_replace">Replace</string>
+    <string name="snack_deleted">Entry deleted</string>
+    <string name="btn_undo">Undo</string>
 </resources>

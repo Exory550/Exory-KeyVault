@@ -127,4 +127,13 @@
     <string name="gen_add_number">添加数字</string>
     <string name="btn_use">使用</string>
     <string name="about_wordlist">口令词表：EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">息屏时锁定</string>
+    <string name="err_wait">尝试次数过多，请 %1$d 秒后重试。</string>
+    <string name="gen_no_ambiguous">避免易混淆字符 (l, 1, I, O, 0)</string>
+    <string name="menu_import">导入 .kdbx</string>
+    <string name="import_title">替换当前保险库？</string>
+    <string name="import_msg">导入的文件将替换此应用中的保险库，当前保险库会保留一份备份。你需要使用导入文件的主密码解锁。</string>
+    <string name="btn_replace">替换</string>
+    <string name="snack_deleted">条目已删除</string>
+    <string name="btn_undo">撤销</string>
 </resources>

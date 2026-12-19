@@ -127,4 +127,13 @@
     <string name="gen_add_number">Adicionar um número</string>
     <string name="btn_use">Usar</string>
     <string name="about_wordlist">Palavras da frase: EFF Long Wordlist (CC BY 3.0 US)</string>
+    <string name="lock_screen_off">Bloquear quando a tela desligar</string>
+    <string name="err_wait">Muitas tentativas. Tente novamente em %1$d s.</string>
+    <string name="gen_no_ambiguous">Evitar caracteres ambíguos (l, 1, I, O, 0)</string>
+    <string name="menu_import">Importar .kdbx</string>
+    <string name="import_title">Substituir o cofre atual?</string>
+    <string name="import_msg">O arquivo importado substitui o cofre deste app. Uma cópia do atual é mantida. Você precisará desbloqueá-lo com a senha mestra do arquivo importado.</string>
+    <string name="btn_replace">Substituir</string>
+    <string name="snack_deleted">Entrada excluída</string>
+    <string name="btn_undo">Desfazer</string>
 </resources>

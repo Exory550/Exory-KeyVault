@@ -3,6 +3,7 @@ package com.exory.keyvault
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -37,6 +38,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -152,6 +157,16 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
     val scope = rememberCoroutineScope()
     val kb = KeyboardOptions(keyboardType = KeyboardType.Password)
     val bioReady = !isNew && st.bio.isNotEmpty() && Bio.available(ctx)
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(st.lockedUntil) {
+        while (System.currentTimeMillis() < st.lockedUntil) {
+            now = System.currentTimeMillis()
+            delay(500)
+        }
+        now = System.currentTimeMillis()
+    }
+    val remaining = ((st.lockedUntil - now + 999) / 1000).toInt().coerceAtLeast(0)
+    val blocked = !isNew && remaining > 0
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             try {
@@ -184,7 +199,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
                         }
                     }
                     busy = false
-                    if (res == null) onOk() else err = res
+                    if (res == null) { st.clearFails(); onOk() } else err = res
                 }
             }, { m -> err = m })
         } catch (e: Exception) {
@@ -221,7 +236,8 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
         }
         if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(16.dp))
-        Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+        if (blocked) Text(stringResource(R.string.err_wait, remaining), color = MaterialTheme.colorScheme.error)
+        Button(enabled = !busy && !blocked, modifier = Modifier.fillMaxWidth(), onClick = {
             if (isNew && (pw.length < 12 || pw != pw2)) {
                 err = ctx.getString(R.string.err_mismatch)
                 return@Button
@@ -233,17 +249,25 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
                     try {
                         if (isNew) { vault.create(pw.toCharArray()); null }
                         else if (vault.unlock(pw.toCharArray())) null
-                        else ctx.getString(R.string.err_wrong_master)
+                        else "__wrong__"
                     } catch (e: Exception) {
                         errText(ctx, e)
                     }
                 }
                 busy = false
-                if (res == null) onOk() else err = res
+                if (res == "__wrong__") {
+                    st.recordFail()
+                    err = ctx.getString(R.string.err_wrong_master)
+                } else if (res == null) {
+                    st.clearFails()
+                    onOk()
+                } else {
+                    err = res
+                }
             }
         }) { Text(if (busy) stringResource(R.string.btn_processing) else if (isNew) stringResource(R.string.btn_create_vault) else stringResource(R.string.btn_open)) }
         if (bioReady) {
-            OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { bioUnlock() }) {
+            OutlinedButton(enabled = !busy && !blocked, modifier = Modifier.fillMaxWidth(), onClick = { bioUnlock() }) {
                 Text(stringResource(R.string.btn_bio_unlock))
             }
         }
@@ -257,6 +281,11 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
+    var q by remember { mutableStateOf("") }
+    LaunchedEffect(query) {
+        delay(250)
+        q = query
+    }
     var group by remember { mutableStateOf("") }
     var onlyFav by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Entry?>(null) }
@@ -264,6 +293,12 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
     var adding by remember { mutableStateOf(false) }
     var showGen by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<Uri?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) pendingImport = uri
+    }
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) ctx.contentResolver.openOutputStream(uri)?.use { it.write(vault.exportBytes()) }
     }
@@ -272,16 +307,17 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
     val bmpCache = remember(tick) { HashMap<String, ImageBitmap?>() }
     fun iconBmp(id: String): ImageBitmap? =
         if (id.isEmpty()) null else bmpCache.getOrPut(id) { iconMap[id]?.let { IconUtil.decode(it) } }
-    val items = remember(tick, query, group, onlyFav, st.sort) {
+    val items = remember(tick, q, group, onlyFav, st.sort) {
         val cmp: Comparator<Entry> =
             if (st.sort == 1) compareByDescending<Entry> { it.modified } else compareBy<Entry> { it.title.lowercase() }
         vault.entries.filter {
             (group.isEmpty() || it.group == group) && (!onlyFav || it.fav) &&
-                (query.isEmpty() || it.title.contains(query, true) || it.user.contains(query, true) ||
-                    it.url.contains(query, true))
+                (q.isEmpty() || it.title.contains(q, true) || it.user.contains(q, true) ||
+                    it.url.contains(q, true))
         }.sortedWith(compareByDescending<Entry> { it.fav }.then(cmp))
     }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(title = { Text("Exory KeyVault") }, actions = {
                 Box {
@@ -290,6 +326,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_lock)) }, onClick = { menu = false; onLock() })
                     }
                 }
@@ -306,15 +343,15 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav) { group = ""; onlyFav = false } }
-                item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav; group = "" } }
-                items(groups) { g -> Chip(g, group == g) { group = if (group == g) "" else g; onlyFav = false } }
+                item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav } }
+                items(groups) { g -> Chip(g, group == g) { group = if (group == g) "" else g } }
             }
             Text(stringResource(R.string.entries_count, items.size), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp))
             if (items.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🗝", style = MaterialTheme.typography.displayMedium)
-                    Text(if (query.isEmpty() && group.isEmpty() && !onlyFav) stringResource(R.string.empty_none)
+                    Text(if (q.isEmpty() && group.isEmpty() && !onlyFav) stringResource(R.string.empty_none)
                          else stringResource(R.string.empty_results))
                 }
             }
@@ -341,13 +378,49 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
     selected?.let { e ->
         DetailDialog(e, st.clipSec, iconBmp(e.icon), onClose = { selected = null },
             onEdit = { editing = e; selected = null },
-            onDelete = { vault.remove(e.id); selected = null; tick++ })
+            onDelete = {
+                val icon = vault.icons[e.icon]
+                vault.remove(e.id)
+                selected = null
+                tick++
+                scope.launch {
+                    val r = snackbar.showSnackbar(
+                        ctx.getString(R.string.snack_deleted), ctx.getString(R.string.btn_undo),
+                        duration = SnackbarDuration.Long)
+                    if (r == SnackbarResult.ActionPerformed) {
+                        vault.upsert(e.copy(id = "", icon = if (icon != null) e.icon else ""), icon)
+                        tick++
+                    }
+                }
+            })
     }
     if (adding || editing != null) {
         EditDialog(vault, editing, group, st.clipSec, onDismiss = { adding = false; editing = null },
             onSave = { en, ic -> vault.upsert(en, ic); adding = false; editing = null; tick++ })
     }
     if (showGen) GeneratorDialog(vault, st.clipSec, null) { showGen = false }
+    pendingImport?.let { uri ->
+        AlertDialog(onDismissRequest = { pendingImport = null },
+            title = { Text(stringResource(R.string.import_title)) },
+            text = { Text(stringResource(R.string.import_msg)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingImport = null
+                    try {
+                        val bytes = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                        if (bytes.size > 50_000_000) throw IllegalStateException()
+                        vault.importBytes(bytes)
+                        st.changeBio("")
+                        Bio.remove()
+                        st.clearFails()
+                        onLock()
+                    } catch (e: Exception) {
+                        Toast.makeText(ctx, ctx.getString(R.string.err_import), Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.btn_replace)) }
+            },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.btn_cancel)) } })
+    }
 }
 
 @Composable
@@ -479,7 +552,7 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
             }
         },
         confirmButton = {
-            TextButton(enabled = title.isNotBlank(), onClick = {
+            TextButton(enabled = title.isNotBlank() && pass.isNotEmpty(), onClick = {
                 onSave(
                     Entry(initial?.id ?: UUID.randomUUID().toString(),
                         title.trim(), user.trim(), pass, url.trim(), notes.trim(),
@@ -505,15 +578,16 @@ fun GeneratorDialog(vault: Vault, clipSec: Int, onUse: ((String) -> Unit)?, onCl
     var lo by remember { mutableStateOf(true) }
     var di by remember { mutableStateOf(true) }
     var sy by remember { mutableStateOf(true) }
+    var amb by remember { mutableStateOf(false) }
     var count by remember { mutableIntStateOf(5) }
     var sep by remember { mutableStateOf("-") }
     var cap by remember { mutableStateOf(false) }
     var num by remember { mutableStateOf(false) }
     var out by remember { mutableStateOf("") }
     fun regen() {
-        out = if (phrase) Gen.passphrase(words, count, sep, cap, num) else vault.generate(len, up, lo, di, sy)
+        out = if (phrase) Gen.passphrase(words, count, sep, cap, num) else vault.generate(len, up, lo, di, sy, amb)
     }
-    LaunchedEffect(phrase, len, up, lo, di, sy, count, sep, cap, num) { regen() }
+    LaunchedEffect(phrase, len, up, lo, di, sy, amb, count, sep, cap, num) { regen() }
     AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.menu_generator)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -546,6 +620,7 @@ fun GeneratorDialog(vault: Vault, clipSec: Int, onUse: ((String) -> Unit)?, onCl
                     CheckRow(stringResource(R.string.gen_lower), lo) { lo = it }
                     CheckRow(stringResource(R.string.gen_digits), di) { di = it }
                     CheckRow(stringResource(R.string.gen_symbols), sy) { sy = it }
+                    CheckRow(stringResource(R.string.gen_no_ambiguous), amb) { amb = it }
                 }
                 Row {
                     TextButton(onClick = { regen() }) { Text(stringResource(R.string.btn_regen)) }
