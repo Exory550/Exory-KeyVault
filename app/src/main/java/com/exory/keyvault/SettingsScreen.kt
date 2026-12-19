@@ -1,6 +1,9 @@
 package com.exory.keyvault
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.view.autofill.AutofillManager
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -43,6 +48,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -167,6 +174,16 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
     var showBio by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf("") }
     val bioOk = Bio.available(ctx)
+    val afm = remember { ctx.getSystemService(AutofillManager::class.java) }
+    var afOn by remember { mutableStateOf(afm?.hasEnabledAutofillServices() == true) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val ob = LifecycleEventObserver { _, ev ->
+            if (ev == Lifecycle.Event.ON_RESUME) afOn = afm?.hasEnabledAutofillServices() == true
+        }
+        owner.lifecycle.addObserver(ob)
+        onDispose { owner.lifecycle.removeObserver(ob) }
+    }
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.menu_settings)) },
             navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", fontSize = 28.sp) } })
@@ -205,6 +222,17 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             }
             if (info.isNotEmpty()) Text(info, color = MaterialTheme.colorScheme.primary)
 
+            Section(stringResource(R.string.af_title))
+            Text(stringResource(R.string.af_hint), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(if (afOn) R.string.af_on else R.string.af_off), color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 4.dp))
+            OutlinedButton(onClick = {
+                try {
+                    ctx.startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE)
+                        .setData(Uri.parse("package:" + ctx.packageName)))
+                } catch (_: Exception) {}
+            }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.af_enable)) }
+
             Section(stringResource(R.string.sec_database))
             Text(stringResource(R.string.entries_count, vault.entries.size))
             Text(stringResource(R.string.db_groups, vault.groups.size))
@@ -213,7 +241,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 1.3")
+            Text("Exory KeyVault 1.5")
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))

@@ -136,4 +136,20 @@
     <string name="btn_replace">Remplacer</string>
     <string name="snack_deleted">Entrée supprimée</string>
     <string name="btn_undo">Annuler</string>
+    <string name="f_totp">Clé TOTP (secret ou lien otpauth://)</string>
+    <string name="err_totp">Clé TOTP invalide.</string>
+    <string name="totp_expires">%1$d s</string>
+    <string name="btn_history">Historique des mots de passe</string>
+    <string name="hist_empty">Aucune version précédente.</string>
+    <string name="btn_restore">Utiliser celle-ci</string>
+    <string name="f_tags">Étiquettes (séparées par des virgules)</string>
+    <string name="lbl_tags">Étiquettes : %1$s</string>
+    <string name="af_title">Remplissage automatique</string>
+    <string name="af_on">Remplissage automatique activé</string>
+    <string name="af_off">Remplissage automatique désactivé</string>
+    <string name="af_enable">Activer dans les paramètres système</string>
+    <string name="af_hint">Remplit les identifiants dans d\'autres apps et dans les navigateurs compatibles avec le remplissage automatique d\'Android.</string>
+    <string name="af_choose">Remplir avec…</string>
+    <string name="af_no_match">Aucun identifiant enregistré ne correspond à %1$s. Ne choisissez une entrée que si vous faites confiance à cette app ou à ce site.</string>
+    <string name="af_show_all">Afficher toutes les entrées</string>
 </resources>

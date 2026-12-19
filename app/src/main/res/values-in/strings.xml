@@ -136,4 +136,20 @@
     <string name="btn_replace">Ganti</string>
     <string name="snack_deleted">Entri dihapus</string>
     <string name="btn_undo">Urungkan</string>
+    <string name="f_totp">Kunci TOTP (secret atau tautan otpauth://)</string>
+    <string name="err_totp">Kunci TOTP tidak valid.</string>
+    <string name="totp_expires">%1$d dtk</string>
+    <string name="btn_history">Riwayat password</string>
+    <string name="hist_empty">Belum ada versi sebelumnya.</string>
+    <string name="btn_restore">Pakai ini</string>
+    <string name="f_tags">Tag (pisahkan dengan koma)</string>
+    <string name="lbl_tags">Tag: %1$s</string>
+    <string name="af_title">Isi otomatis</string>
+    <string name="af_on">Isi otomatis aktif</string>
+    <string name="af_off">Isi otomatis nonaktif</string>
+    <string name="af_enable">Aktifkan di pengaturan sistem</string>
+    <string name="af_hint">Mengisi login di aplikasi lain dan browser yang mendukung autofill Android.</string>
+    <string name="af_choose">Isi dengan…</string>
+    <string name="af_no_match">Tidak ada login tersimpan yang cocok dengan %1$s. Pilih entri hanya jika kamu memercayai aplikasi atau situs ini.</string>
+    <string name="af_show_all">Tampilkan semua entri</string>
 </resources>

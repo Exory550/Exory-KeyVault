@@ -17,7 +17,9 @@ import javax.xml.transform.stream.StreamResult
 data class Entry(
     val id: String, val title: String, val user: String, val pass: String,
     val url: String, val notes: String, val group: String = "",
-    val fav: Boolean = false, val modified: Long = 0L, val icon: String = ""
+    val fav: Boolean = false, val modified: Long = 0L, val icon: String = "",
+    val otp: String = "", val tags: List<String> = emptyList(),
+    val extra: List<String> = emptyList()
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -177,13 +179,17 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         if (h != null) e.insertBefore(s, h) else e.appendChild(s)
     }
 
+    private fun tagList(e: Element): List<String> =
+        (child(e, "Tags")?.textContent ?: "").split(';', ',').map { it.trim() }
+            .filter { it.isNotEmpty() && !it.equals("favorit", true) }
+
     private fun isFav(e: Element): Boolean =
         (child(e, "Tags")?.textContent ?: "").split(';', ',').any { it.trim().equals("favorit", true) }
 
-    private fun setTags(e: Element, fav: Boolean) {
+    private fun setTags(e: Element, fav: Boolean, tags: List<String>) {
         val cur = child(e, "Tags")
-        val list = (cur?.textContent ?: "").split(';', ',').map { it.trim() }
-            .filter { it.isNotEmpty() && !it.equals("favorit", true) }.toMutableList()
+        val list = tags.map { it.trim() }.filter { it.isNotEmpty() && !it.equals("favorit", true) }
+            .distinctBy { it.lowercase() }.toMutableList()
         if (fav) list.add("favorit")
         if (list.isEmpty()) {
             if (cur != null) e.removeChild(cur)
@@ -196,13 +202,88 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         t.textContent = list.joinToString(";")
     }
 
+    private fun removeField(e: Element, key: String) {
+        var n = e.firstChild
+        while (n != null) {
+            val next = n.nextSibling
+            if (n is Element && n.tagName == "String" && child(n, "Key")?.textContent == key) e.removeChild(n)
+            n = next
+        }
+    }
+
+    private fun otpOf(e: Element): String {
+        val o = getField(e, "otp")
+        if (o.isNotBlank()) return o
+        val seed = getField(e, "TOTP Seed")
+        if (seed.isBlank()) return ""
+        val st = getField(e, "TOTP Settings").split(';')
+        val period = st.getOrNull(0)?.toIntOrNull() ?: 30
+        val digits = st.getOrNull(1)?.toIntOrNull() ?: 6
+        return "otpauth://totp/x?secret=" + seed.filter { !it.isWhitespace() } + "&period=" + period + "&digits=" + digits
+    }
+
+    private fun extraUrls(e: Element): List<String> {
+        val out = ArrayList<String>()
+        var n = e.firstChild
+        while (n != null) {
+            if (n is Element && n.tagName == "String") {
+                val k = child(n, "Key")?.textContent ?: ""
+                val v = child(n, "Value")?.textContent ?: ""
+                if (v.isNotBlank() && (k.startsWith("KP2A_URL") || k == "AndroidApp")) {
+                    out.add(if (k == "AndroidApp" && !v.contains("://")) "androidapp://" + v.trim() else v.trim())
+                }
+            }
+            n = n.nextSibling
+        }
+        return out
+    }
+
+    fun linkApp(id: String, pkg: String) {
+        val e = entryEls().firstOrNull { child(it, "UUID")?.textContent == id } ?: return
+        val target = "androidapp://$pkg"
+        if (extraUrls(e).any { it.equals(target, true) }) return
+        var i = 1
+        while (getField(e, "KP2A_URL_$i").isNotEmpty()) i++
+        setField(e, "KP2A_URL_$i", target)
+        save()
+    }
+
+    private fun maxHistory(): Int {
+        val t = doc!!.getElementsByTagName("HistoryMaxItems").item(0)?.textContent?.trim()
+        return t?.toIntOrNull() ?: 10
+    }
+
+    private fun snapshot(e: Element) {
+        val copy = e.cloneNode(true) as Element
+        child(copy, "History")?.let { copy.removeChild(it) }
+        val h = child(e, "History") ?: el("History").also { e.appendChild(it) }
+        h.appendChild(copy)
+        val max = maxHistory()
+        if (max < 0) return
+        while (true) {
+            var count = 0
+            var first: Element? = null
+            var n = h.firstChild
+            while (n != null) {
+                if (n is Element && n.tagName == "Entry") {
+                    if (first == null) first = n
+                    count++
+                }
+                n = n.nextSibling
+            }
+            if (count <= max || first == null) break
+            h.removeChild(first)
+        }
+    }
+
     private fun toEntry(e: Element) = Entry(
         child(e, "UUID")?.textContent ?: "", getField(e, "Title"), getField(e, "UserName"),
         getField(e, "Password"), getField(e, "URL"), getField(e, "Notes"),
         (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: "",
         isFav(e),
         parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent }),
-        child(e, "CustomIconUUID")?.textContent ?: ""
+        child(e, "CustomIconUUID")?.textContent ?: "",
+        otpOf(e), tagList(e), extraUrls(e)
     )
 
     val icons: Map<String, ByteArray>
@@ -267,6 +348,23 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
 
     val entries: List<Entry> get() = if (doc == null) emptyList() else entryEls().map { toEntry(it) }
 
+    val allTags: List<String>
+        get() = if (doc == null) emptyList()
+        else entryEls().flatMap { tagList(it) }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+
+    fun history(id: String): List<Entry> {
+        if (doc == null) return emptyList()
+        val e = entryEls().firstOrNull { child(it, "UUID")?.textContent == id } ?: return emptyList()
+        val h = child(e, "History") ?: return emptyList()
+        val out = ArrayList<Entry>()
+        var n = h.firstChild
+        while (n != null) {
+            if (n is Element && n.tagName == "Entry") out.add(toEntry(n))
+            n = n.nextSibling
+        }
+        return out.reversed()
+    }
+
     fun upsert(x: Entry, newIcon: ByteArray? = null) {
         if (doc == null) return
         val found = entryEls().firstOrNull { child(it, "UUID")?.textContent == x.id }
@@ -278,6 +376,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
             e.appendChild(times())
         } else {
             e = found
+            val changed = getField(e, "Title") != x.title || getField(e, "UserName") != x.user ||
+                getField(e, "Password") != x.pass || getField(e, "URL") != x.url ||
+                getField(e, "Notes") != x.notes || otpOf(e) != x.otp
+            if (changed) snapshot(e)
             child(e, "Times")?.let { t -> child(t, "LastModificationTime")?.textContent = kdbTime() }
         }
         setField(e, "Title", x.title)
@@ -285,7 +387,14 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         setField(e, "Password", x.pass, protect = true)
         setField(e, "URL", x.url)
         setField(e, "Notes", x.notes)
-        setTags(e, x.fav)
+        if (x.otp.isBlank()) {
+            removeField(e, "otp")
+            removeField(e, "TOTP Seed")
+            removeField(e, "TOTP Settings")
+        } else {
+            setField(e, "otp", x.otp, protect = true)
+        }
+        setTags(e, x.fav, x.tags)
         val oldIcon = child(e, "CustomIconUUID")?.textContent ?: ""
         val iconId = if (newIcon != null) addIcon(newIcon) else x.icon
         setIconRef(e, iconId)
@@ -297,7 +406,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
 
     fun toggleFav(id: String) {
         val e = entryEls().firstOrNull { child(it, "UUID")?.textContent == id } ?: return
-        setTags(e, !isFav(e))
+        setTags(e, !isFav(e), tagList(e))
         save()
     }
 

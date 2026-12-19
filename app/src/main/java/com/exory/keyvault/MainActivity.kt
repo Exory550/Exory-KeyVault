@@ -7,7 +7,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -37,8 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import java.io.File
-import java.util.Locale
 
 class MainActivity : FragmentActivity() {
     private lateinit var vault: Vault
@@ -52,17 +49,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun attachBaseContext(base: Context) {
-        val lang = base.getSharedPreferences("kv", Context.MODE_PRIVATE).getString("lang", "") ?: ""
-        if (lang.isEmpty()) {
-            super.attachBaseContext(base)
-            return
-        }
-        val locale = Locale(lang)
-        Locale.setDefault(locale)
-        val cfg = Configuration(base.resources.configuration)
-        cfg.setLocale(locale)
-        cfg.setLayoutDirection(locale)
-        super.attachBaseContext(base.createConfigurationContext(cfg))
+        super.attachBaseContext(Core.localized(base))
     }
 
     private fun applySecure() {
@@ -71,6 +58,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun lockNow() {
+        Core.cancelScheduledLock()
         vault.lock()
         unlocked.value = false
     }
@@ -78,23 +66,15 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        settings = Settings(getSharedPreferences("kv", Context.MODE_PRIVATE))
+        settings = Core.settings(this)
+        vault = Core.vault(this)
+        stoppedAt = SystemClock.elapsedRealtime()
+        unlocked.value = vault.isOpen
+        Core.cancelScheduledLock()
         applySecure()
         ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
-        vault = Vault(File(filesDir, "vault.kdbx"), argon2ktFn())
         setContent {
-            val ctx = LocalContext.current
-            val dark = when (settings.theme) {
-                1 -> false
-                2 -> true
-                else -> isSystemInDarkTheme()
-            }
-            val scheme = if (settings.dynamic && Build.VERSION.SDK_INT >= 31) {
-                if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-            } else {
-                if (dark) darkColorScheme() else lightColorScheme()
-            }
-            MaterialTheme(colorScheme = scheme) {
+            AppTheme(settings) {
                 Surface(Modifier.fillMaxSize()) {
                     App(vault, unlocked, settings, { applySecure() }, { lockNow() })
                 }
@@ -110,13 +90,30 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         stoppedAt = SystemClock.elapsedRealtime()
-        if (settings.lockDelay == 0) lockNow()
+        if (settings.lockDelay == 0) lockNow() else Core.scheduleLock(settings.lockDelay)
     }
 
     override fun onStart() {
         super.onStart()
-        if (unlocked.value && SystemClock.elapsedRealtime() - stoppedAt >= settings.lockDelay * 1000L) lockNow()
+        Core.cancelScheduledLock()
+        if (unlocked.value && (!vault.isOpen || SystemClock.elapsedRealtime() - stoppedAt >= settings.lockDelay * 1000L)) lockNow()
     }
+}
+
+@Composable
+fun AppTheme(st: Settings, content: @Composable () -> Unit) {
+    val ctx = LocalContext.current
+    val dark = when (st.theme) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
+    val scheme = if (st.dynamic && Build.VERSION.SDK_INT >= 31) {
+        if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+    } else {
+        if (dark) darkColorScheme() else lightColorScheme()
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
 }
 
 fun copySecret(ctx: Context, text: String, clearSec: Int) {

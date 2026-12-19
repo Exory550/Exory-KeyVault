@@ -136,4 +136,20 @@
     <string name="btn_replace">替换</string>
     <string name="snack_deleted">条目已删除</string>
     <string name="btn_undo">撤销</string>
+    <string name="f_totp">TOTP 密钥（密钥串或 otpauth:// 链接）</string>
+    <string name="err_totp">TOTP 密钥无效。</string>
+    <string name="totp_expires">%1$d 秒</string>
+    <string name="btn_history">密码历史</string>
+    <string name="hist_empty">暂无历史版本。</string>
+    <string name="btn_restore">使用此项</string>
+    <string name="f_tags">标签（用逗号分隔）</string>
+    <string name="lbl_tags">标签：%1$s</string>
+    <string name="af_title">自动填充</string>
+    <string name="af_on">自动填充已开启</string>
+    <string name="af_off">自动填充已关闭</string>
+    <string name="af_enable">在系统设置中开启</string>
+    <string name="af_hint">在其他应用和支持 Android 自动填充的浏览器中填充登录信息。</string>
+    <string name="af_choose">使用以下条目填充…</string>
+    <string name="af_no_match">没有与 %1$s 匹配的已保存登录。仅在你信任此应用或网站时才选择条目。</string>
+    <string name="af_show_all">显示所有条目</string>
 </resources>

@@ -136,4 +136,20 @@
     <string name="btn_replace">استبدال</string>
     <string name="snack_deleted">تم حذف الإدخال</string>
     <string name="btn_undo">تراجع</string>
+    <string name="f_totp">مفتاح ⁦TOTP⁩ (السر أو رابط ⁦otpauth://⁩)</string>
+    <string name="err_totp">مفتاح ⁦TOTP⁩ غير صالح.</string>
+    <string name="totp_expires">%1$d ث</string>
+    <string name="btn_history">سجل كلمات المرور</string>
+    <string name="hist_empty">لا توجد إصدارات سابقة.</string>
+    <string name="btn_restore">استخدم هذه</string>
+    <string name="f_tags">الوسوم (مفصولة بفواصل)</string>
+    <string name="lbl_tags">الوسوم: ⁨%1$s⁩</string>
+    <string name="af_title">الملء التلقائي</string>
+    <string name="af_on">الملء التلقائي مفعّل</string>
+    <string name="af_off">الملء التلقائي معطّل</string>
+    <string name="af_enable">التفعيل من إعدادات النظام</string>
+    <string name="af_hint">يملأ بيانات الدخول في التطبيقات الأخرى والمتصفحات التي تدعم الملء التلقائي في ⁦Android⁩.</string>
+    <string name="af_choose">التعبئة باستخدام…</string>
+    <string name="af_no_match">لا يوجد تسجيل دخول محفوظ يطابق ⁨%1$s⁩. اختر إدخالًا فقط إذا كنت تثق بهذا التطبيق أو الموقع.</string>
+    <string name="af_show_all">عرض كل الإدخالات</string>
 </resources>

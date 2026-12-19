@@ -136,4 +136,20 @@
     <string name="btn_replace">Ersetzen</string>
     <string name="snack_deleted">Eintrag gelöscht</string>
     <string name="btn_undo">Rückgängig</string>
+    <string name="f_totp">TOTP-Schlüssel (Secret oder otpauth://-Link)</string>
+    <string name="err_totp">Ungültiger TOTP-Schlüssel.</string>
+    <string name="totp_expires">%1$d s</string>
+    <string name="btn_history">Passwortverlauf</string>
+    <string name="hist_empty">Noch keine früheren Versionen.</string>
+    <string name="btn_restore">Diese verwenden</string>
+    <string name="f_tags">Tags (durch Komma getrennt)</string>
+    <string name="lbl_tags">Tags: %1$s</string>
+    <string name="af_title">Autofill</string>
+    <string name="af_on">Autofill ist aktiv</string>
+    <string name="af_off">Autofill ist aus</string>
+    <string name="af_enable">In den Systemeinstellungen aktivieren</string>
+    <string name="af_hint">Füllt Logins in anderen Apps und in Browsern aus, die das Android-Autofill unterstützen.</string>
+    <string name="af_choose">Ausfüllen mit…</string>
+    <string name="af_no_match">Kein gespeicherter Login passt zu %1$s. Wähle nur dann einen Eintrag, wenn du dieser App oder Website vertraust.</string>
+    <string name="af_show_all">Alle Einträge anzeigen</string>
 </resources>

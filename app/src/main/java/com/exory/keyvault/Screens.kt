@@ -288,6 +288,8 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
     }
     var group by remember { mutableStateOf("") }
     var onlyFav by remember { mutableStateOf(false) }
+    var tag by remember { mutableStateOf("") }
+    var historyFor by remember { mutableStateOf<Entry?>(null) }
     var selected by remember { mutableStateOf<Entry?>(null) }
     var editing by remember { mutableStateOf<Entry?>(null) }
     var adding by remember { mutableStateOf(false) }
@@ -303,17 +305,19 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         if (uri != null) ctx.contentResolver.openOutputStream(uri)?.use { it.write(vault.exportBytes()) }
     }
     val groups = remember(tick) { vault.groups }
+    val tags = remember(tick) { vault.allTags }
     val iconMap = remember(tick) { vault.icons }
     val bmpCache = remember(tick) { HashMap<String, ImageBitmap?>() }
     fun iconBmp(id: String): ImageBitmap? =
         if (id.isEmpty()) null else bmpCache.getOrPut(id) { iconMap[id]?.let { IconUtil.decode(it) } }
-    val items = remember(tick, q, group, onlyFav, st.sort) {
+    val items = remember(tick, q, group, onlyFav, tag, st.sort) {
         val cmp: Comparator<Entry> =
             if (st.sort == 1) compareByDescending<Entry> { it.modified } else compareBy<Entry> { it.title.lowercase() }
         vault.entries.filter {
             (group.isEmpty() || it.group == group) && (!onlyFav || it.fav) &&
+                (tag.isEmpty() || it.tags.any { x -> x.equals(tag, true) }) &&
                 (q.isEmpty() || it.title.contains(q, true) || it.user.contains(q, true) ||
-                    it.url.contains(q, true))
+                    it.url.contains(q, true) || it.tags.any { x -> x.contains(q, true) })
         }.sortedWith(compareByDescending<Entry> { it.fav }.then(cmp))
     }
     Scaffold(
@@ -342,16 +346,17 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                 trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("✕") } })
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav) { group = ""; onlyFav = false } }
+                item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav && tag.isEmpty()) { group = ""; onlyFav = false; tag = "" } }
                 item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav } }
                 items(groups) { g -> Chip(g, group == g) { group = if (group == g) "" else g } }
+                items(tags) { t -> Chip("#" + t, tag == t) { tag = if (tag == t) "" else t } }
             }
             Text(stringResource(R.string.entries_count, items.size), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp))
             if (items.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🗝", style = MaterialTheme.typography.displayMedium)
-                    Text(if (q.isEmpty() && group.isEmpty() && !onlyFav) stringResource(R.string.empty_none)
+                    Text(if (q.isEmpty() && group.isEmpty() && !onlyFav && tag.isEmpty()) stringResource(R.string.empty_none)
                          else stringResource(R.string.empty_results))
                 }
             }
@@ -365,6 +370,10 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                                 Text(e.title, style = MaterialTheme.typography.titleMedium)
                                 Text(e.user, style = MaterialTheme.typography.bodySmall)
                                 if (e.group.isNotBlank()) Text("📁 ${e.group}", style = MaterialTheme.typography.labelSmall)
+                                if (e.tags.isNotEmpty()) {
+                                    Text(e.tags.joinToString(" ") { "#" + it }, style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary)
+                                }
                             }
                             IconButton(onClick = { vault.toggleFav(e.id); tick++ }, modifier = Modifier.size(48.dp)) {
                                 Text(if (e.fav) "★" else "☆", fontSize = 28.sp)
@@ -376,7 +385,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         }
     }
     selected?.let { e ->
-        DetailDialog(e, st.clipSec, iconBmp(e.icon), onClose = { selected = null },
+        DetailDialog(e, st.clipSec, iconBmp(e.icon), vault.history(e.id).size, { historyFor = e }, onClose = { selected = null },
             onEdit = { editing = e; selected = null },
             onDelete = {
                 val icon = vault.icons[e.icon]
@@ -399,6 +408,11 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
             onSave = { en, ic -> vault.upsert(en, ic); adding = false; editing = null; tick++ })
     }
     if (showGen) GeneratorDialog(vault, st.clipSec, null) { showGen = false }
+    historyFor?.let { h ->
+        HistoryDialog(vault.history(h.id), st.clipSec,
+            onUse = { old -> vault.upsert(h.copy(pass = old.pass)); historyFor = null; selected = null; tick++ },
+            onClose = { historyFor = null })
+    }
     pendingImport?.let { uri ->
         AlertDialog(onDismissRequest = { pendingImport = null },
             title = { Text(stringResource(R.string.import_title)) },
@@ -424,7 +438,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
 }
 
 @Composable
-fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHistory: () -> Unit, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val ctx = LocalContext.current
     var show by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
@@ -440,9 +454,11 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, onClose: () -> Unit,
                 Text(stringResource(R.string.lbl_user, e.user))
                 Text(stringResource(R.string.lbl_pass, if (show) e.pass else "••••••••••"))
                 StrengthBar(e.pass)
+                if (e.otp.isNotBlank()) TotpRow(e.otp, clipSec)
                 if (e.url.isNotBlank()) Text("URL: ${e.url}")
                 if (e.notes.isNotBlank()) Text(stringResource(R.string.lbl_notes, e.notes))
                 if (e.group.isNotBlank()) Text(stringResource(R.string.lbl_group, e.group))
+                if (e.tags.isNotEmpty()) Text(stringResource(R.string.lbl_tags, e.tags.joinToString(", ")))
                 if (e.modified > 0) {
                     Text(stringResource(R.string.lbl_modified, SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date(e.modified))),
                         style = MaterialTheme.typography.bodySmall)
@@ -452,6 +468,7 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, onClose: () -> Unit,
                     TextButton(onClick = { copySecret(ctx, e.user, clipSec) }) { Text(stringResource(R.string.btn_copy_user)) }
                     TextButton(onClick = { copySecret(ctx, e.pass, clipSec) }) { Text(stringResource(R.string.btn_copy_pass)) }
                 }
+                if (histCount > 0) TextButton(onClick = onHistory) { Text(stringResource(R.string.btn_history)) }
                 if (e.url.startsWith("http")) {
                     TextButton(onClick = {
                         try {
@@ -490,6 +507,9 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
     var newIcon by remember { mutableStateOf<ByteArray?>(null) }
     var iconCleared by remember { mutableStateOf(false) }
     var iconErr by remember { mutableStateOf(false) }
+    var otp by remember { mutableStateOf(initial?.otp ?: "") }
+    var tagsText by remember { mutableStateOf(initial?.tags?.joinToString(", ") ?: "") }
+    val otpValid = otp.isBlank() || Totp.parse(otp) != null
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val b = IconUtil.fromUri(ctx, uri)
@@ -536,6 +556,10 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                 TextButton(onClick = { showGen = true }) { Text(stringResource(R.string.btn_generate)) }
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true)
                 OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.f_notes)) })
+                OutlinedTextField(otp, { otp = it }, label = { Text(stringResource(R.string.f_totp)) }, singleLine = true,
+                    isError = !otpValid)
+                if (!otpValid) Text(stringResource(R.string.err_totp), color = MaterialTheme.colorScheme.error)
+                OutlinedTextField(tagsText, { tagsText = it }, label = { Text(stringResource(R.string.f_tags)) }, singleLine = true)
                 Spacer(Modifier.height(8.dp))
                 Box {
                     OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
@@ -552,12 +576,14 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
             }
         },
         confirmButton = {
-            TextButton(enabled = title.isNotBlank() && pass.isNotEmpty(), onClick = {
+            TextButton(enabled = title.isNotBlank() && pass.isNotEmpty() && otpValid, onClick = {
                 onSave(
                     Entry(initial?.id ?: UUID.randomUUID().toString(),
                         title.trim(), user.trim(), pass, url.trim(), notes.trim(),
                         if (newGroup.isNotBlank()) newGroup.trim() else group, fav,
-                        icon = if (iconCleared) "" else (initial?.icon ?: "")),
+                        icon = if (iconCleared) "" else (initial?.icon ?: ""),
+                        otp = if (otp.isBlank()) "" else (Totp.uri(otp, title.trim()) ?: ""),
+                        tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }),
                     newIcon)
             }) { Text(stringResource(R.string.btn_save)) }
         },
@@ -638,6 +664,66 @@ fun GeneratorDialog(vault: Vault, clipSec: Int, onUse: ((String) -> Unit)?, onCl
             }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
+}
+
+@Composable
+fun TotpRow(otp: String, clipSec: Int) {
+    val ctx = LocalContext.current
+    val cfg = remember(otp) { Totp.parse(otp) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(otp) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    if (cfg != null) {
+        val code = Totp.code(cfg, now)
+        val left = Totp.remaining(cfg, now)
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(code.chunked((code.length + 1) / 2).joinToString(" "),
+                    style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.totp_expires, left), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { copySecret(ctx, code, clipSec) }) { Text(stringResource(R.string.btn_copy)) }
+            }
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0x33808080))) {
+                Box(Modifier.fillMaxWidth(left.toFloat() / cfg.period).height(4.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary))
+            }
+        }
+    }
+}
+
+@Composable
+fun HistoryDialog(items: List<Entry>, clipSec: Int, onUse: (Entry) -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var shown by remember { mutableStateOf(-1) }
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.btn_history)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (items.isEmpty()) Text(stringResource(R.string.hist_empty))
+                items.forEachIndexed { i, h ->
+                    Column(Modifier.padding(vertical = 6.dp)) {
+                        if (h.modified > 0) {
+                            Text(SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date(h.modified)),
+                                style = MaterialTheme.typography.labelMedium)
+                        }
+                        Text(h.user)
+                        Text(if (shown == i) h.pass else "••••••••••")
+                        Row {
+                            TextButton(onClick = { shown = if (shown == i) -1 else i }) {
+                                Text(stringResource(if (shown == i) R.string.btn_hide else R.string.btn_show))
+                            }
+                            TextButton(onClick = { copySecret(ctx, h.pass, clipSec) }) { Text(stringResource(R.string.btn_copy)) }
+                            TextButton(onClick = { onUse(h) }) { Text(stringResource(R.string.btn_restore)) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
 }
 
 fun errText(ctx: Context, e: Exception): String {

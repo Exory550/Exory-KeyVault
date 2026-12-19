@@ -136,4 +136,20 @@
     <string name="btn_replace">Substituir</string>
     <string name="snack_deleted">Entrada excluída</string>
     <string name="btn_undo">Desfazer</string>
+    <string name="f_totp">Chave TOTP (segredo ou link otpauth://)</string>
+    <string name="err_totp">Chave TOTP inválida.</string>
+    <string name="totp_expires">%1$d s</string>
+    <string name="btn_history">Histórico de senhas</string>
+    <string name="hist_empty">Nenhuma versão anterior ainda.</string>
+    <string name="btn_restore">Usar esta</string>
+    <string name="f_tags">Tags (separadas por vírgula)</string>
+    <string name="lbl_tags">Tags: %1$s</string>
+    <string name="af_title">Preenchimento automático</string>
+    <string name="af_on">Preenchimento automático ativado</string>
+    <string name="af_off">Preenchimento automático desativado</string>
+    <string name="af_enable">Ativar nas configurações do sistema</string>
+    <string name="af_hint">Preenche logins em outros apps e em navegadores compatíveis com o preenchimento automático do Android.</string>
+    <string name="af_choose">Preencher com…</string>
+    <string name="af_no_match">Nenhum login salvo corresponde a %1$s. Escolha uma entrada apenas se confiar neste app ou site.</string>
+    <string name="af_show_all">Mostrar todas as entradas</string>
 </resources>

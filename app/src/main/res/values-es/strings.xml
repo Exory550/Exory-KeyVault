@@ -136,4 +136,20 @@
     <string name="btn_replace">Reemplazar</string>
     <string name="snack_deleted">Entrada eliminada</string>
     <string name="btn_undo">Deshacer</string>
+    <string name="f_totp">Clave TOTP (secreto o enlace otpauth://)</string>
+    <string name="err_totp">Clave TOTP no válida.</string>
+    <string name="totp_expires">%1$d s</string>
+    <string name="btn_history">Historial de contraseñas</string>
+    <string name="hist_empty">Aún no hay versiones anteriores.</string>
+    <string name="btn_restore">Usar esta</string>
+    <string name="f_tags">Etiquetas (separadas por comas)</string>
+    <string name="lbl_tags">Etiquetas: %1$s</string>
+    <string name="af_title">Autocompletar</string>
+    <string name="af_on">Autocompletar activado</string>
+    <string name="af_off">Autocompletar desactivado</string>
+    <string name="af_enable">Activar en los ajustes del sistema</string>
+    <string name="af_hint">Rellena inicios de sesión en otras apps y navegadores compatibles con el autocompletado de Android.</string>
+    <string name="af_choose">Rellenar con…</string>
+    <string name="af_no_match">Ningún inicio de sesión guardado coincide con %1$s. Elige una entrada solo si confías en esta app o sitio.</string>
+    <string name="af_show_all">Mostrar todas las entradas</string>
 </resources>
