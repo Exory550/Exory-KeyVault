@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
@@ -167,7 +169,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
     val bioOk = Bio.available(ctx)
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.menu_settings)) },
-            navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Text("←", fontSize = 28.sp) } })
+            navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", fontSize = 28.sp) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Section(stringResource(R.string.sec_appearance))
