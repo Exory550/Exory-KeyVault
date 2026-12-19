@@ -17,6 +17,8 @@ fun interface Argon2Fn {
     fun hash(argon2id: Boolean, password: ByteArray, salt: ByteArray, t: Int, mKiB: Int, p: Int): ByteArray
 }
 
+class KdbxError(val code: String, val arg: Int = 0) : IllegalStateException(code)
+
 class KdfParams(val id: Boolean, val salt: ByteArray, val t: Int, val mKiB: Int, val p: Int)
 
 class Opened(
@@ -88,21 +90,21 @@ object Kdbx {
             val name = ByteArray(bb.int).also { bb.get(it) }.toString(Charsets.UTF_8)
             m[name] = ByteArray(bb.int).also { bb.get(it) }
         }
-        val uuid = m["\$UUID"] ?: error("KDF tidak ditemukan.")
+        val uuid = m["\$UUID"] ?: throw KdbxError("kdf")
         val isId = uuid.contentEquals(ARGON2ID)
-        if (!isId && !uuid.contentEquals(ARGON2D)) error("KDF tidak didukung. Ubah ke Argon2 di KeePassDX/KeePassXC.")
+        if (!isId && !uuid.contentEquals(ARGON2D)) throw KdbxError("kdf")
         fun u(k: String) = ByteBuffer.wrap(m[k]!!).order(ByteOrder.LITTLE_ENDIAN).let { if (m[k]!!.size == 8) it.long else it.int.toLong() }
         val mem = u("M") / 1024
-        if (u("I") !in 1..100 || mem !in 8L..1048576L || u("P") !in 1..64) error("Parameter KDF tidak masuk akal.")
+        if (u("I") !in 1..100 || mem !in 8L..1048576L || u("P") !in 1..64) throw KdbxError("kdfparams")
         return KdfParams(isId, m["S"]!!, u("I").toInt(), mem.toInt(), u("P").toInt())
     }
 
     fun open(raw: ByteArray, pw: CharArray, kdf: Argon2Fn): Opened? {
-        if (raw.size < 100 || !raw.copyOfRange(0, 8).contentEquals(SIG)) error("Bukan file KDBX.")
+        if (raw.size < 100 || !raw.copyOfRange(0, 8).contentEquals(SIG)) throw KdbxError("notkdbx")
         val bb = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
         bb.position(8); bb.short
         val major = bb.short.toInt()
-        if (major != 4) error("Hanya KDBX 4 yang didukung (file ini versi $major).")
+        if (major != 4) throw KdbxError("version", major)
         var cipher = ByteArray(0); var comp = 0; var seed = ByteArray(0); var iv = ByteArray(0); var kdfDict = ByteArray(0)
         while (true) {
             val id = bb.get().toInt() and 0xFF
@@ -115,9 +117,9 @@ object Kdbx {
         val hdr = raw.copyOfRange(0, hdrLen)
         val hash = ByteArray(32).also { bb.get(it) }
         val hm = ByteArray(32).also { bb.get(it) }
-        if (!hash.contentEquals(sha256(hdr))) error("Header rusak.")
+        if (!hash.contentEquals(sha256(hdr))) throw KdbxError("header")
         val chacha = cipher.contentEquals(CHACHA)
-        if (!chacha && !cipher.contentEquals(AES)) error("Cipher tidak didukung (pakai AES-256 atau ChaCha20).")
+        if (!chacha && !cipher.contentEquals(AES)) throw KdbxError("cipher")
         val prm = readVariant(kdfDict)
         val tk = transform(pw, prm, kdf)
         val (ck, hk) = keys(seed, tk)
@@ -128,9 +130,9 @@ object Kdbx {
         while (true) {
             val bh = ByteArray(32).also { bb.get(it) }
             val size = bb.int
-            if (size < 0 || size > bb.remaining()) error("File terpotong.")
+            if (size < 0 || size > bb.remaining()) throw KdbxError("truncated")
             val data = ByteArray(size).also { bb.get(it) }
-            if (!bh.contentEquals(hmac(blockKey(hk, idx), le(8, idx), le(4, size.toLong()), data))) error("Blok data rusak.")
+            if (!bh.contentEquals(hmac(blockKey(hk, idx), le(8, idx), le(4, size.toLong()), data))) throw KdbxError("block")
             if (size == 0) break
             ct.write(data); idx++
         }
@@ -145,7 +147,7 @@ object Kdbx {
                 2 -> innerKey = data; 3 -> bins.add(data) }
             if (id == 0) break
         }
-        if (innerId != 3) error("Stream dalam tidak didukung (butuh ChaCha20).")
+        if (innerId != 3) throw KdbxError("inner")
         return Opened(plain.copyOfRange(pb.position(), plain.size), bins, innerKey, prm, chacha, tk)
     }
 

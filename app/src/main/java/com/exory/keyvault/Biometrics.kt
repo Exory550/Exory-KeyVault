@@ -68,11 +68,11 @@ object Bio {
     fun unpack(c: Cipher, blob: String): ByteArray =
         c.doFinal(Base64.getDecoder().decode(blob.substringAfter(":")))
 
-    fun prompt(act: FragmentActivity, title: String, cipher: Cipher,
+    fun prompt(act: FragmentActivity, title: String, cancel: String, cipher: Cipher,
                onOk: (Cipher) -> Unit, onErr: (String) -> Unit) {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
-            .setNegativeButtonText("Batal")
+            .setNegativeButtonText(cancel)
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
         val p = BiometricPrompt(act, ContextCompat.getMainExecutor(act),

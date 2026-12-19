@@ -13,6 +13,7 @@ class Settings(private val sp: SharedPreferences) {
     var secure by mutableStateOf(sp.getBoolean("secure", true)); private set
     var dynamic by mutableStateOf(sp.getBoolean("dynamic", true)); private set
     var sort by mutableIntStateOf(sp.getInt("sort", 0)); private set
+    var lang by mutableStateOf(sp.getString("lang", "") ?: ""); private set
     var bio by mutableStateOf(sp.getString("bio", "") ?: ""); private set
 
     fun changeTheme(v: Int) { theme = v; sp.edit().putInt("theme", v).apply() }
@@ -21,5 +22,9 @@ class Settings(private val sp: SharedPreferences) {
     fun changeSecure(v: Boolean) { secure = v; sp.edit().putBoolean("secure", v).apply() }
     fun changeDynamic(v: Boolean) { dynamic = v; sp.edit().putBoolean("dynamic", v).apply() }
     fun changeSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
+    fun changeLang(v: String) { lang = v; sp.edit().putString("lang", v).apply() }
     fun changeBio(v: String) { bio = v; sp.edit().putString("bio", v).apply() }
 }
+
+val LANG_CODES = listOf("", "in", "en", "es", "fr", "de", "pt", "ar", "zh")
+val LANG_NAMES = listOf("", "Bahasa Indonesia", "English", "Español", "Français", "Deutsch", "Português", "العربية", "中文 (简体)")

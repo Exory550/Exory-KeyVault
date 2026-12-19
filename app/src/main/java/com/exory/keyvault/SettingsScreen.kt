@@ -1,5 +1,6 @@
 package com.exory.keyvault
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -73,14 +75,15 @@ fun ChangeMasterDialog(vault: Vault, onDone: (String?) -> Unit) {
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val kb = KeyboardOptions(keyboardType = KeyboardType.Password)
-    AlertDialog(onDismissRequest = { if (!busy) onDone(null) }, title = { Text("Ganti master password") },
+    AlertDialog(onDismissRequest = { if (!busy) onDone(null) }, title = { Text(stringResource(R.string.btn_change_master)) },
         text = {
             Column {
-                OutlinedTextField(a, { a = it }, label = { Text("Master baru (min 12)") },
+                OutlinedTextField(a, { a = it }, label = { Text(stringResource(R.string.cm_new)) },
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb, singleLine = true)
                 StrengthBar(a)
-                OutlinedTextField(b, { b = it }, label = { Text("Ulangi") },
+                OutlinedTextField(b, { b = it }, label = { Text(stringResource(R.string.cm_repeat)) },
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb, singleLine = true)
                 if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             }
@@ -88,18 +91,18 @@ fun ChangeMasterDialog(vault: Vault, onDone: (String?) -> Unit) {
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
                 if (a.length < 12 || a != b) {
-                    err = "Tidak cocok atau kurang dari 12 karakter."
+                    err = ctx.getString(R.string.err_mismatch)
                 } else {
                     scope.launch {
                         busy = true
                         withContext(Dispatchers.Default) { vault.changeMaster(a.toCharArray()) }
                         busy = false
-                        onDone("Master password diganti. Aktifkan ulang biometrik bila perlu.")
+                        onDone(ctx.getString(R.string.cm_done))
                     }
                 }
-            }) { Text(if (busy) "Memproses..." else "Ganti") }
+            }) { Text(if (busy) stringResource(R.string.btn_processing) else stringResource(R.string.cm_change)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = { onDone(null) }) { Text("Batal") } })
+        dismissButton = { TextButton(enabled = !busy, onClick = { onDone(null) }) { Text(stringResource(R.string.btn_cancel)) } })
 }
 
 @Composable
@@ -109,12 +112,12 @@ fun BioEnableDialog(vault: Vault, st: Settings, onDone: (String?) -> Unit) {
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    AlertDialog(onDismissRequest = { if (!busy) onDone(null) }, title = { Text("Aktifkan biometrik") },
+    AlertDialog(onDismissRequest = { if (!busy) onDone(null) }, title = { Text(stringResource(R.string.be_title)) },
         text = {
             Column {
-                Text("Master password akan disimpan terenkripsi di Android Keystore dan hanya bisa dibuka dengan biometrik.",
+                Text(stringResource(R.string.be_desc),
                     style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(pw, { pw = it }, label = { Text("Master password") },
+                OutlinedTextField(pw, { pw = it }, label = { Text(stringResource(R.string.master_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true)
                 if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
@@ -128,27 +131,27 @@ fun BioEnableDialog(vault: Vault, st: Settings, onDone: (String?) -> Unit) {
                     val ok = withContext(Dispatchers.Default) { vault.verify(pw.toCharArray()) }
                     if (!ok) {
                         busy = false
-                        err = "Master password salah."
+                        err = ctx.getString(R.string.err_wrong_master)
                         return@launch
                     }
                     try {
                         val cipher = Bio.encryptCipher()
-                        Bio.prompt(ctx as FragmentActivity, "Aktifkan biometrik", cipher, { c ->
+                        Bio.prompt(ctx as FragmentActivity, ctx.getString(R.string.be_title), ctx.getString(R.string.btn_cancel), cipher, { c ->
                             st.changeBio(Bio.pack(c, pw.toByteArray()))
                             busy = false
-                            onDone("Biometrik diaktifkan.")
+                            onDone(ctx.getString(R.string.be_done))
                         }, { m ->
                             busy = false
                             err = m
                         })
                     } catch (e: Exception) {
                         busy = false
-                        err = "Biometrik tidak tersedia atau belum diatur di perangkat."
+                        err = ctx.getString(R.string.be_unavailable)
                     }
                 }
-            }) { Text(if (busy) "Menunggu..." else "Aktifkan") }
+            }) { Text(if (busy) stringResource(R.string.be_waiting) else stringResource(R.string.be_ok)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = { onDone(null) }) { Text("Batal") } })
+        dismissButton = { TextButton(enabled = !busy, onClick = { onDone(null) }) { Text(stringResource(R.string.btn_cancel)) } })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -160,46 +163,52 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
     var info by remember { mutableStateOf("") }
     val bioOk = Bio.available(ctx)
     Scaffold(topBar = {
-        TopAppBar(title = { Text("Pengaturan") },
+        TopAppBar(title = { Text(stringResource(R.string.menu_settings)) },
             navigationIcon = { TextButton(onClick = onBack) { Text("←", style = MaterialTheme.typography.titleLarge) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
-            Section("Tampilan")
-            Choice("Tema", listOf("Ikuti sistem" to 0, "Terang" to 1, "Gelap" to 2), st.theme) { st.changeTheme(it) }
+            Section(stringResource(R.string.sec_appearance))
+            Choice(stringResource(R.string.theme_title), listOf(stringResource(R.string.theme_system) to 0, stringResource(R.string.theme_light) to 1, stringResource(R.string.theme_dark) to 2), st.theme) { st.changeTheme(it) }
             if (Build.VERSION.SDK_INT >= 31) {
-                SwitchRow("Warna dinamis (Material You)", st.dynamic) { st.changeDynamic(it) }
+                SwitchRow(stringResource(R.string.dynamic_color), st.dynamic) { st.changeDynamic(it) }
             }
-            Choice("Urutan daftar", listOf("Nama A-Z" to 0, "Terakhir diubah" to 1), st.sort) { st.changeSort(it) }
+            Choice(stringResource(R.string.lang_title),
+                LANG_CODES.mapIndexed { i, c -> (if (c.isEmpty()) stringResource(R.string.theme_system) else LANG_NAMES[i]) to i },
+                LANG_CODES.indexOf(st.lang).coerceAtLeast(0)) { i ->
+                st.changeLang(LANG_CODES[i])
+                (ctx as Activity).recreate()
+            }
+            Choice(stringResource(R.string.sort_title), listOf(stringResource(R.string.sort_az) to 0, stringResource(R.string.sort_recent) to 1), st.sort) { st.changeSort(it) }
 
-            Section("Keamanan")
+            Section(stringResource(R.string.sec_security))
             SwitchRow(
-                if (bioOk) "Buka dengan biometrik" else "Biometrik belum diatur di perangkat",
+                if (bioOk) stringResource(R.string.bio_switch) else stringResource(R.string.bio_unavailable),
                 st.bio.isNotEmpty(), enabled = bioOk
             ) { on ->
                 if (on) showBio = true else { st.changeBio(""); Bio.remove() }
             }
-            Choice("Kunci otomatis saat aplikasi ditinggalkan",
-                listOf("Langsung" to 0, "Setelah 1 menit" to 60, "Setelah 5 menit" to 300, "Setelah 15 menit" to 900),
+            Choice(stringResource(R.string.lock_title),
+                listOf(stringResource(R.string.lock_now) to 0, stringResource(R.string.lock_1m) to 60, stringResource(R.string.lock_5m) to 300, stringResource(R.string.lock_15m) to 900),
                 st.lockDelay) { st.changeLockDelay(it) }
-            Choice("Hapus clipboard otomatis",
-                listOf("15 detik" to 15, "30 detik" to 30, "60 detik" to 60, "Jangan hapus" to 0),
+            Choice(stringResource(R.string.clip_title),
+                listOf(stringResource(R.string.clip_15) to 15, stringResource(R.string.clip_30) to 30, stringResource(R.string.clip_60) to 60, stringResource(R.string.clip_never) to 0),
                 st.clipSec) { st.changeClipSec(it) }
-            SwitchRow("Blokir screenshot dan rekam layar", st.secure) { st.changeSecure(it); onSecureChanged() }
+            SwitchRow(stringResource(R.string.secure_switch), st.secure) { st.changeSecure(it); onSecureChanged() }
             OutlinedButton(onClick = { showMaster = true }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                Text("Ganti master password")
+                Text(stringResource(R.string.btn_change_master))
             }
             if (info.isNotEmpty()) Text(info, color = MaterialTheme.colorScheme.primary)
 
-            Section("Database")
-            Text("Jumlah entri: ${vault.entries.size}")
-            Text("Jumlah grup: ${vault.groups.size}")
-            Text("Format: KDBX 4 (kompatibel KeePassDX/KeePassXC)")
-            Text("Enkripsi: AES-256 · KDF: Argon2id 64 MB")
-            Text("Lokasi: penyimpanan privat aplikasi (offline)")
+            Section(stringResource(R.string.sec_database))
+            Text(stringResource(R.string.entries_count, vault.entries.size))
+            Text(stringResource(R.string.db_groups, vault.groups.size))
+            Text(stringResource(R.string.db_format))
+            Text(stringResource(R.string.db_crypto))
+            Text(stringResource(R.string.db_location))
 
-            Section("Tentang")
-            Text("Exory KeyVault 1.1")
-            Text("Tanpa izin internet, tanpa akun, tanpa server.", style = MaterialTheme.typography.bodySmall)
+            Section(stringResource(R.string.sec_about))
+            Text("Exory KeyVault 1.2")
+            Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))
         }
     }

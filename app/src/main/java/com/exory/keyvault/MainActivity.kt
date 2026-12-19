@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -33,12 +34,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
 import java.io.File
+import java.util.Locale
 
 class MainActivity : FragmentActivity() {
     private lateinit var vault: Vault
     private lateinit var settings: Settings
     private val unlocked = mutableStateOf(false)
     private var stoppedAt = 0L
+
+    override fun attachBaseContext(base: Context) {
+        val lang = base.getSharedPreferences("kv", Context.MODE_PRIVATE).getString("lang", "") ?: ""
+        if (lang.isEmpty()) {
+            super.attachBaseContext(base)
+            return
+        }
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val cfg = Configuration(base.resources.configuration)
+        cfg.setLocale(locale)
+        cfg.setLayoutDirection(locale)
+        super.attachBaseContext(base.createConfigurationContext(cfg))
+    }
 
     private fun applySecure() {
         if (settings.secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -97,7 +113,7 @@ fun copySecret(ctx: Context, text: String, clearSec: Int) {
         }
     }
     cm.setPrimaryClip(clip)
-    Toast.makeText(ctx, "Disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, ctx.getString(R.string.copied), Toast.LENGTH_SHORT).show()
     if (clearSec > 0) {
         Handler(Looper.getMainLooper()).postDelayed({
             if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip()

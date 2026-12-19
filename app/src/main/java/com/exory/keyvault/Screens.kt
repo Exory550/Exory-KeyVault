@@ -1,5 +1,6 @@
 package com.exory.keyvault
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -88,17 +90,17 @@ fun StrengthBar(p: String) {
     val label: String
     val color: Color
     when {
-        p.isEmpty() -> { label = "Kosong"; color = Color(0xFF9E9E9E) }
-        bits < 40 -> { label = "Lemah"; color = Color(0xFFD32F2F) }
-        bits < 60 -> { label = "Sedang"; color = Color(0xFFF57C00) }
-        bits < 80 -> { label = "Kuat"; color = Color(0xFF388E3C) }
-        else -> { label = "Sangat kuat"; color = Color(0xFF1B5E20) }
+        p.isEmpty() -> { label = stringResource(R.string.str_empty); color = Color(0xFF9E9E9E) }
+        bits < 40 -> { label = stringResource(R.string.str_weak); color = Color(0xFFD32F2F) }
+        bits < 60 -> { label = stringResource(R.string.str_medium); color = Color(0xFFF57C00) }
+        bits < 80 -> { label = stringResource(R.string.str_strong); color = Color(0xFF388E3C) }
+        else -> { label = stringResource(R.string.str_very_strong); color = Color(0xFF1B5E20) }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0x33808080))) {
             Box(Modifier.fillMaxWidth(frac).height(6.dp).clip(CircleShape).background(color))
         }
-        Text("Kekuatan: $label (perkiraan)", style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(R.string.strength_label, label), style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -140,7 +142,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
                 isNew = false
                 err = ""
             } catch (e: Exception) {
-                err = "Gagal mengimpor file."
+                err = ctx.getString(R.string.err_import)
             }
         }
     }
@@ -149,7 +151,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
         err = ""
         try {
             val cipher = Bio.decryptCipher(st.bio)
-            Bio.prompt(ctx as FragmentActivity, "Buka vault", cipher, { c ->
+            Bio.prompt(ctx as FragmentActivity, ctx.getString(R.string.lock_prompt), ctx.getString(R.string.btn_cancel), cipher, { c ->
                 scope.launch {
                     busy = true
                     val res = withContext(Dispatchers.Default) {
@@ -157,9 +159,9 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
                             val pwb = Bio.unpack(c, st.bio)
                             val ok = vault.unlock(String(pwb).toCharArray())
                             pwb.fill(0)
-                            if (ok) null else "Master password berubah. Masuk manual lalu aktifkan ulang biometrik."
+                            if (ok) null else ctx.getString(R.string.err_bio_changed)
                         } catch (e: Exception) {
-                            e.message ?: "Gagal membuka."
+                            errText(ctx, e)
                         }
                     }
                     busy = false
@@ -169,7 +171,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
         } catch (e: Exception) {
             st.changeBio("")
             Bio.remove()
-            err = "Biometrik tidak berlaku lagi. Masuk dengan master password."
+            err = ctx.getString(R.string.err_bio_invalid)
         }
     }
 
@@ -186,14 +188,14 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
     ) {
         Text("🔐", style = MaterialTheme.typography.displayMedium)
         Text("Exory KeyVault", style = MaterialTheme.typography.headlineMedium)
-        Text(if (isNew) "Buat vault baru" else "Masukkan master password", style = MaterialTheme.typography.bodyMedium)
+        Text(if (isNew) stringResource(R.string.lock_create_vault) else stringResource(R.string.lock_enter_master), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(pw, { pw = it }, label = { Text("Master password") },
+        OutlinedTextField(pw, { pw = it }, label = { Text(stringResource(R.string.master_password)) },
             visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb,
             singleLine = true, modifier = Modifier.fillMaxWidth())
         if (isNew) {
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(pw2, { pw2 = it }, label = { Text("Ulangi (min 12 karakter)") },
+            OutlinedTextField(pw2, { pw2 = it }, label = { Text(stringResource(R.string.repeat_min12)) },
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb,
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             StrengthBar(pw)
@@ -202,7 +204,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
             if (isNew && (pw.length < 12 || pw != pw2)) {
-                err = "Tidak cocok atau kurang dari 12 karakter."
+                err = ctx.getString(R.string.err_mismatch)
                 return@Button
             }
             scope.launch {
@@ -212,21 +214,21 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
                     try {
                         if (isNew) { vault.create(pw.toCharArray()); null }
                         else if (vault.unlock(pw.toCharArray())) null
-                        else "Master password salah."
+                        else ctx.getString(R.string.err_wrong_master)
                     } catch (e: Exception) {
-                        e.message ?: "Gagal membuka file."
+                        errText(ctx, e)
                     }
                 }
                 busy = false
                 if (res == null) onOk() else err = res
             }
-        }) { Text(if (busy) "Memproses..." else if (isNew) "Buat vault" else "Buka") }
+        }) { Text(if (busy) stringResource(R.string.btn_processing) else if (isNew) stringResource(R.string.btn_create_vault) else stringResource(R.string.btn_open)) }
         if (bioReady) {
             OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { bioUnlock() }) {
-                Text("🖐 Buka dengan biometrik")
+                Text(stringResource(R.string.btn_bio_unlock))
             }
         }
-        TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Impor file .kdbx (KDBX 4)") }
+        TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.btn_import)) }
     }
 }
 
@@ -262,10 +264,10 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                 Box {
                     TextButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Generator password") }, onClick = { menu = false; showGen = true })
-                        DropdownMenuItem(text = { Text("Pengaturan") }, onClick = { menu = false; onSettings() })
-                        DropdownMenuItem(text = { Text("Ekspor .kdbx") }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
-                        DropdownMenuItem(text = { Text("Kunci") }, onClick = { menu = false; onLock() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_lock)) }, onClick = { menu = false; onLock() })
                     }
                 }
             })
@@ -273,22 +275,22 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
         floatingActionButton = { FloatingActionButton(onClick = { adding = true }) { Text("+") } }
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp)) {
-            OutlinedTextField(query, { query = it }, label = { Text("Cari judul, user, atau URL") },
+            OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search_hint)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("✕") } })
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Chip("Semua", group.isEmpty() && !onlyFav) { group = ""; onlyFav = false } }
-                item { Chip("★ Favorit", onlyFav) { onlyFav = !onlyFav; group = "" } }
+                item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav) { group = ""; onlyFav = false } }
+                item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav; group = "" } }
                 items(groups) { g -> Chip(g, group == g) { group = if (group == g) "" else g; onlyFav = false } }
             }
-            Text("${items.size} entri", style = MaterialTheme.typography.bodySmall,
+            Text(stringResource(R.string.entries_count, items.size), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp))
             if (items.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🗝", style = MaterialTheme.typography.displayMedium)
-                    Text(if (query.isEmpty() && group.isEmpty() && !onlyFav) "Belum ada entri. Tekan + untuk menambah."
-                         else "Tidak ada hasil.")
+                    Text(if (query.isEmpty() && group.isEmpty() && !onlyFav) stringResource(R.string.empty_none)
+                         else stringResource(R.string.empty_results))
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -334,37 +336,37 @@ fun DetailDialog(e: Entry, clipSec: Int, onClose: () -> Unit, onEdit: () -> Unit
     AlertDialog(onDismissRequest = onClose, title = { Text((if (e.fav) "★ " else "") + e.title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("User: ${e.user}")
-                Text("Pass: " + if (show) e.pass else "••••••••••")
+                Text(stringResource(R.string.lbl_user, e.user))
+                Text(stringResource(R.string.lbl_pass, if (show) e.pass else "••••••••••"))
                 StrengthBar(e.pass)
                 if (e.url.isNotBlank()) Text("URL: ${e.url}")
-                if (e.notes.isNotBlank()) Text("Catatan: ${e.notes}")
-                if (e.group.isNotBlank()) Text("Grup: ${e.group}")
+                if (e.notes.isNotBlank()) Text(stringResource(R.string.lbl_notes, e.notes))
+                if (e.group.isNotBlank()) Text(stringResource(R.string.lbl_group, e.group))
                 if (e.modified > 0) {
-                    Text("Diubah: " + SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date(e.modified)),
+                    Text(stringResource(R.string.lbl_modified, SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date(e.modified))),
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Row {
-                    TextButton(onClick = { show = !show }) { Text(if (show) "Sembunyi" else "Tampil") }
-                    TextButton(onClick = { copySecret(ctx, e.user, clipSec) }) { Text("Salin user") }
-                    TextButton(onClick = { copySecret(ctx, e.pass, clipSec) }) { Text("Salin pass") }
+                    TextButton(onClick = { show = !show }) { Text(if (show) stringResource(R.string.btn_hide) else stringResource(R.string.btn_show)) }
+                    TextButton(onClick = { copySecret(ctx, e.user, clipSec) }) { Text(stringResource(R.string.btn_copy_user)) }
+                    TextButton(onClick = { copySecret(ctx, e.pass, clipSec) }) { Text(stringResource(R.string.btn_copy_pass)) }
                 }
                 if (e.url.startsWith("http")) {
                     TextButton(onClick = {
                         try {
                             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)))
                         } catch (_: Exception) {}
-                    }) { Text("Buka URL") }
+                    }) { Text(stringResource(R.string.btn_open_url)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onEdit) { Text("Edit") } },
+        confirmButton = { TextButton(onClick = onEdit) { Text(stringResource(R.string.btn_edit)) } },
         dismissButton = {
             Row {
                 TextButton(onClick = { if (confirm) onDelete() else confirm = true }) {
-                    Text(if (confirm) "Yakin hapus?" else "Hapus")
+                    Text(if (confirm) stringResource(R.string.btn_confirm_delete) else stringResource(R.string.btn_delete))
                 }
-                TextButton(onClick = onClose) { Text("Tutup") }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) }
             }
         })
 }
@@ -382,22 +384,22 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: (
     var menu by remember { mutableStateOf(false) }
     var showPw by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Entri baru" else "Edit entri") },
+        title = { Text(if (initial == null) stringResource(R.string.title_new_entry) else stringResource(R.string.title_edit_entry)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(title, { title = it }, label = { Text("Judul") }, singleLine = true)
-                OutlinedTextField(user, { user = it }, label = { Text("Username/email") }, singleLine = true)
-                OutlinedTextField(pass, { pass = it }, label = { Text("Password") }, singleLine = true,
+                OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.f_title)) }, singleLine = true)
+                OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.f_user)) }, singleLine = true)
+                OutlinedTextField(pass, { pass = it }, label = { Text(stringResource(R.string.f_password)) }, singleLine = true,
                     visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = { TextButton(onClick = { showPw = !showPw }) { Text(if (showPw) "🙈" else "👁") } })
                 StrengthBar(pass)
-                TextButton(onClick = { pass = vault.generate() }) { Text("Generate password") }
+                TextButton(onClick = { pass = vault.generate() }) { Text(stringResource(R.string.btn_generate)) }
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true)
-                OutlinedTextField(notes, { notes = it }, label = { Text("Catatan") })
+                OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.f_notes)) })
                 Spacer(Modifier.height(8.dp))
                 Box {
                     OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Grup: " + group.ifBlank { vault.rootName })
+                        Text(stringResource(R.string.lbl_group, group.ifBlank { vault.rootName }))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         vault.groups.forEach { g ->
@@ -405,8 +407,8 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: (
                         }
                     }
                 }
-                OutlinedTextField(newGroup, { newGroup = it }, label = { Text("Atau buat grup baru") }, singleLine = true)
-                CheckRow("Tandai favorit", fav) { fav = it }
+                OutlinedTextField(newGroup, { newGroup = it }, label = { Text(stringResource(R.string.f_new_group)) }, singleLine = true)
+                CheckRow(stringResource(R.string.chk_fav), fav) { fav = it }
             }
         },
         confirmButton = {
@@ -414,9 +416,9 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, onDismiss: (
                 onSave(Entry(initial?.id ?: UUID.randomUUID().toString(),
                     title.trim(), user.trim(), pass, url.trim(), notes.trim(),
                     if (newGroup.isNotBlank()) newGroup.trim() else group, fav))
-            }) { Text("Simpan") }
+            }) { Text(stringResource(R.string.btn_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } })
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } })
 }
 
 @Composable
@@ -429,25 +431,41 @@ fun GeneratorDialog(vault: Vault, clipSec: Int, onClose: () -> Unit) {
     var sy by remember { mutableStateOf(true) }
     var out by remember { mutableStateOf("") }
     LaunchedEffect(len, up, lo, di, sy) { out = vault.generate(len, up, lo, di, sy) }
-    AlertDialog(onDismissRequest = onClose, title = { Text("Generator password") },
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.menu_generator)) },
         text = {
             Column {
                 Text(out, style = MaterialTheme.typography.titleMedium)
                 StrengthBar(out)
                 Spacer(Modifier.height(8.dp))
-                Text("Panjang: $len")
+                Text(stringResource(R.string.gen_length, len))
                 Slider(value = len.toFloat(), onValueChange = { len = it.toInt() }, valueRange = 8f..64f)
-                CheckRow("Huruf besar (A-Z)", up) { up = it }
-                CheckRow("Huruf kecil (a-z)", lo) { lo = it }
-                CheckRow("Angka (0-9)", di) { di = it }
-                CheckRow("Simbol (!@#...)", sy) { sy = it }
+                CheckRow(stringResource(R.string.gen_upper), up) { up = it }
+                CheckRow(stringResource(R.string.gen_lower), lo) { lo = it }
+                CheckRow(stringResource(R.string.gen_digits), di) { di = it }
+                CheckRow(stringResource(R.string.gen_symbols), sy) { sy = it }
             }
         },
-        confirmButton = { TextButton(onClick = { copySecret(ctx, out, clipSec) }) { Text("Salin") } },
+        confirmButton = { TextButton(onClick = { copySecret(ctx, out, clipSec) }) { Text(stringResource(R.string.btn_copy)) } },
         dismissButton = {
             Row {
-                TextButton(onClick = { out = vault.generate(len, up, lo, di, sy) }) { Text("Acak ulang") }
-                TextButton(onClick = onClose) { Text("Tutup") }
+                TextButton(onClick = { out = vault.generate(len, up, lo, di, sy) }) { Text(stringResource(R.string.btn_regen)) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) }
             }
         })
+}
+
+fun errText(ctx: Context, e: Exception): String {
+    val k = e as? KdbxError ?: return ctx.getString(R.string.err_open)
+    return when (k.code) {
+        "notkdbx" -> ctx.getString(R.string.err_notkdbx)
+        "version" -> ctx.getString(R.string.err_version, k.arg)
+        "header" -> ctx.getString(R.string.err_header)
+        "cipher" -> ctx.getString(R.string.err_cipher)
+        "kdf" -> ctx.getString(R.string.err_kdf)
+        "kdfparams" -> ctx.getString(R.string.err_kdfparams)
+        "truncated" -> ctx.getString(R.string.err_truncated)
+        "block" -> ctx.getString(R.string.err_block)
+        "inner" -> ctx.getString(R.string.err_inner)
+        else -> ctx.getString(R.string.err_open)
+    }
 }
