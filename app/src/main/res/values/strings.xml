@@ -194,4 +194,9 @@
     <string name="bk_restore">Restore</string>
     <string name="bk_restore_title">Restore this backup?</string>
     <string name="bk_restore_msg">The current vault is replaced by this backup, and a copy of the current one is kept. You will unlock it with the master password it had when it was saved.</string>
+    <string name="bk_share">Share encrypted backup</string>
+    <string name="bk_share_note">The shared file stays encrypted. Only your master password can open it.</string>
+    <string name="share_title">Send backup via…</string>
+    <string name="menu_share">Share backup</string>
+    <string name="btn_share">Share</string>
 </resources>

@@ -194,4 +194,9 @@
     <string name="bk_restore">Restaurar</string>
     <string name="bk_restore_title">Restaurar este backup?</string>
     <string name="bk_restore_msg">O cofre atual é substituído por este backup e uma cópia do atual é mantida. Você o desbloqueará com a senha mestra vigente quando foi salvo.</string>
+    <string name="bk_share">Compartilhar backup criptografado</string>
+    <string name="bk_share_note">O arquivo compartilhado continua criptografado. Só a sua senha mestra pode abri-lo.</string>
+    <string name="share_title">Enviar backup via…</string>
+    <string name="menu_share">Compartilhar backup</string>
+    <string name="btn_share">Compartilhar</string>
 </resources>

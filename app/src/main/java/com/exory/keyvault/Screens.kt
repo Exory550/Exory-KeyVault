@@ -324,6 +324,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_groups)) }, onClick = { menu = false; onGroups() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_share)) }, onClick = { menu = false; shareBackup(ctx, null) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_lock)) }, onClick = { menu = false; onLock() })
                     }
                 }

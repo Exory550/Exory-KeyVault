@@ -13,6 +13,11 @@
             </intent-filter>
         </activity>
         <activity android:name=".AutofillAuthActivity" android:exported="false" />
+        <provider
+            android:name=".BackupProvider"
+            android:authorities="com.exory.keyvault.backup"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <service
             android:name=".KeyVaultAutofillService"
             android:exported="true"

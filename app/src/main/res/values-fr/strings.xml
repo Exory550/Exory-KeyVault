@@ -194,4 +194,9 @@
     <string name="bk_restore">Restaurer</string>
     <string name="bk_restore_title">Restaurer cette sauvegarde ?</string>
     <string name="bk_restore_msg">Le coffre actuel est remplacé par cette sauvegarde, et une copie de l\'actuel est conservée. Vous le déverrouillerez avec le mot de passe principal en vigueur à sa création.</string>
+    <string name="bk_share">Partager la sauvegarde chiffrée</string>
+    <string name="bk_share_note">Le fichier partagé reste chiffré. Seul votre mot de passe principal peut l\'ouvrir.</string>
+    <string name="share_title">Envoyer la sauvegarde via…</string>
+    <string name="menu_share">Partager la sauvegarde</string>
+    <string name="btn_share">Partager</string>
 </resources>

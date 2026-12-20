@@ -194,4 +194,9 @@
     <string name="bk_restore">استعادة</string>
     <string name="bk_restore_title">استعادة هذه النسخة؟</string>
     <string name="bk_restore_msg">ستُستبدل الخزنة الحالية بهذه النسخة مع الاحتفاظ بنسخة من الحالية. ستفتحها بكلمة المرور الرئيسية وقت حفظها.</string>
+    <string name="bk_share">مشاركة نسخة احتياطية مشفّرة</string>
+    <string name="bk_share_note">يبقى الملف المشارك مشفّرًا. وحدها كلمة المرور الرئيسية تفتحه.</string>
+    <string name="share_title">إرسال النسخة عبر…</string>
+    <string name="menu_share">مشاركة نسخة احتياطية</string>
+    <string name="btn_share">مشاركة</string>
 </resources>

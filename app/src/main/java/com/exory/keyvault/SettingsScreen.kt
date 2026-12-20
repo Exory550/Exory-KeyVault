@@ -240,6 +240,11 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onLo
             OutlinedButton(onClick = { showBackups = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(stringResource(R.string.bk_view))
             }
+            OutlinedButton(onClick = { shareBackup(ctx, null) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(stringResource(R.string.bk_share))
+            }
+            Text(stringResource(R.string.bk_share_note), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp))
 
             Section(stringResource(R.string.af_title))
             Text(stringResource(R.string.af_hint), style = MaterialTheme.typography.bodySmall)
@@ -260,7 +265,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onLo
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 1.9")
+            Text("Exory KeyVault 2.0")
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))
@@ -308,6 +313,7 @@ fun BackupsDialog(vault: Vault, onRestore: (String) -> Unit, onClose: () -> Unit
                         Text(Formatter.formatShortFileSize(ctx, b.size), style = MaterialTheme.typography.bodySmall)
                         Row {
                             TextButton(onClick = { confirm = b }) { Text(stringResource(R.string.bk_restore)) }
+                            TextButton(onClick = { shareBackup(ctx, b.name) }) { Text(stringResource(R.string.btn_share)) }
                             TextButton(onClick = { vault.deleteBackup(b.name); tick++ }) { Text(stringResource(R.string.btn_delete)) }
                         }
                     }

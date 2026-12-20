@@ -194,4 +194,9 @@
     <string name="bk_restore">恢复</string>
     <string name="bk_restore_title">恢复此备份？</string>
     <string name="bk_restore_msg">当前保险库将被此备份替换，并保留当前保险库的一份副本。你需要使用该备份保存时的主密码解锁。</string>
+    <string name="bk_share">分享加密备份</string>
+    <string name="bk_share_note">分享的文件仍然是加密的，只有你的主密码才能打开。</string>
+    <string name="share_title">通过以下方式发送备份…</string>
+    <string name="menu_share">分享备份</string>
+    <string name="btn_share">分享</string>
 </resources>

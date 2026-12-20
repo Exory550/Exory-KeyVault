@@ -194,4 +194,9 @@
     <string name="bk_restore">Pulihkan</string>
     <string name="bk_restore_title">Pulihkan cadangan ini?</string>
     <string name="bk_restore_msg">Vault saat ini akan diganti dengan cadangan ini, dan salinan vault saat ini tetap disimpan. Kamu membukanya dengan master password yang berlaku saat cadangan itu dibuat.</string>
+    <string name="bk_share">Bagikan cadangan terenkripsi</string>
+    <string name="bk_share_note">File yang dibagikan tetap terenkripsi. Hanya master password-mu yang bisa membukanya.</string>
+    <string name="share_title">Kirim cadangan lewat…</string>
+    <string name="menu_share">Bagikan cadangan</string>
+    <string name="btn_share">Bagikan</string>
 </resources>

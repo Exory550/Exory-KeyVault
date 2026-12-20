@@ -194,4 +194,9 @@
     <string name="bk_restore">Restaurar</string>
     <string name="bk_restore_title">¿Restaurar esta copia?</string>
     <string name="bk_restore_msg">La bóveda actual se reemplaza por esta copia y se conserva una copia de la actual. La desbloquearás con la contraseña maestra que tenía al guardarse.</string>
+    <string name="bk_share">Compartir copia cifrada</string>
+    <string name="bk_share_note">El archivo compartido sigue cifrado. Solo tu contraseña maestra puede abrirlo.</string>
+    <string name="share_title">Enviar copia mediante…</string>
+    <string name="menu_share">Compartir copia</string>
+    <string name="btn_share">Compartir</string>
 </resources>

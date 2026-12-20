@@ -194,4 +194,9 @@
     <string name="bk_restore">Wiederherstellen</string>
     <string name="bk_restore_title">Diese Sicherung wiederherstellen?</string>
     <string name="bk_restore_msg">Der aktuelle Tresor wird durch diese Sicherung ersetzt; eine Kopie des aktuellen bleibt erhalten. Du entsperrst ihn mit dem damaligen Master-Passwort.</string>
+    <string name="bk_share">Verschlüsselte Sicherung teilen</string>
+    <string name="bk_share_note">Die geteilte Datei bleibt verschlüsselt. Nur dein Master-Passwort öffnet sie.</string>
+    <string name="share_title">Sicherung senden über…</string>
+    <string name="menu_share">Sicherung teilen</string>
+    <string name="btn_share">Teilen</string>
 </resources>
