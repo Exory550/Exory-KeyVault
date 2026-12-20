@@ -182,4 +182,16 @@
     <string name="att_save">Speichern unter…</string>
     <string name="err_file">Die Datei konnte nicht gelesen werden oder ist größer als %1$d MB.</string>
     <string name="att_warn">Beim Speichern in den Speicher wird die Datei entschlüsselt. Bewahre sie sicher auf.</string>
+    <string name="sec_backup">Sicherungen</string>
+    <string name="bk_hint">Sicherungen bleiben auf diesem Gerät, verschlüsselt mit dem damaligen Master-Passwort. Beim Speichern von Änderungen wird höchstens alle 6 Stunden eine neue erstellt.</string>
+    <string name="bk_keep">Anzahl automatischer Sicherungen</string>
+    <string name="bk_off">Aus</string>
+    <string name="bk_copies">%1$d Kopien</string>
+    <string name="bk_now">Jetzt sichern</string>
+    <string name="bk_view">Sicherungen anzeigen</string>
+    <string name="bk_done">Sicherung gespeichert.</string>
+    <string name="bk_none">Noch keine Sicherungen.</string>
+    <string name="bk_restore">Wiederherstellen</string>
+    <string name="bk_restore_title">Diese Sicherung wiederherstellen?</string>
+    <string name="bk_restore_msg">Der aktuelle Tresor wird durch diese Sicherung ersetzt; eine Kopie des aktuellen bleibt erhalten. Du entsperrst ihn mit dem damaligen Master-Passwort.</string>
 </resources>

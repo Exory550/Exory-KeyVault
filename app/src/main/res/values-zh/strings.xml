@@ -182,4 +182,16 @@
     <string name="att_save">另存为…</string>
     <string name="err_file">无法读取该文件，或文件超过 %1$d MB。</string>
     <string name="att_warn">将文件保存到存储空间会解除加密，请妥善保管。</string>
+    <string name="sec_backup">备份</string>
+    <string name="bk_hint">备份保存在本设备上，使用保存时的主密码加密。保存更改时，最多每 6 小时生成一份新备份。</string>
+    <string name="bk_keep">自动备份保留数量</string>
+    <string name="bk_off">关闭</string>
+    <string name="bk_copies">%1$d 份</string>
+    <string name="bk_now">立即备份</string>
+    <string name="bk_view">查看备份</string>
+    <string name="bk_done">备份已保存。</string>
+    <string name="bk_none">暂无备份。</string>
+    <string name="bk_restore">恢复</string>
+    <string name="bk_restore_title">恢复此备份？</string>
+    <string name="bk_restore_msg">当前保险库将被此备份替换，并保留当前保险库的一份副本。你需要使用该备份保存时的主密码解锁。</string>
 </resources>

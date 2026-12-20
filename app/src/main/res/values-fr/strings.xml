@@ -182,4 +182,16 @@
     <string name="att_save">Enregistrer sous…</string>
     <string name="err_file">Impossible de lire ce fichier, ou il dépasse %1$d Mo.</string>
     <string name="att_warn">Enregistrer un fichier dans le stockage le déchiffre. Gardez-le en lieu sûr.</string>
+    <string name="sec_backup">Sauvegardes</string>
+    <string name="bk_hint">Les sauvegardes restent sur cet appareil, chiffrées avec le mot de passe principal en vigueur à leur création. Une nouvelle est créée au plus toutes les 6 heures lors d\'un enregistrement.</string>
+    <string name="bk_keep">Sauvegardes automatiques à conserver</string>
+    <string name="bk_off">Désactivé</string>
+    <string name="bk_copies">%1$d copies</string>
+    <string name="bk_now">Sauvegarder maintenant</string>
+    <string name="bk_view">Voir les sauvegardes</string>
+    <string name="bk_done">Sauvegarde enregistrée.</string>
+    <string name="bk_none">Aucune sauvegarde.</string>
+    <string name="bk_restore">Restaurer</string>
+    <string name="bk_restore_title">Restaurer cette sauvegarde ?</string>
+    <string name="bk_restore_msg">Le coffre actuel est remplacé par cette sauvegarde, et une copie de l\'actuel est conservée. Vous le déverrouillerez avec le mot de passe principal en vigueur à sa création.</string>
 </resources>

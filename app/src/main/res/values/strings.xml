@@ -182,4 +182,16 @@
     <string name="att_save">Save to…</string>
     <string name="err_file">Couldn\'t read that file, or it is larger than %1$d MB.</string>
     <string name="att_warn">Saving a file to storage decrypts it. Keep it somewhere safe.</string>
+    <string name="sec_backup">Backups</string>
+    <string name="bk_hint">Backups stay on this device, encrypted with the master password they had when saved. A new one is made at most every 6 hours when you save changes.</string>
+    <string name="bk_keep">Automatic backups to keep</string>
+    <string name="bk_off">Off</string>
+    <string name="bk_copies">%1$d copies</string>
+    <string name="bk_now">Back up now</string>
+    <string name="bk_view">View backups</string>
+    <string name="bk_done">Backup saved.</string>
+    <string name="bk_none">No backups yet.</string>
+    <string name="bk_restore">Restore</string>
+    <string name="bk_restore_title">Restore this backup?</string>
+    <string name="bk_restore_msg">The current vault is replaced by this backup, and a copy of the current one is kept. You will unlock it with the master password it had when it was saved.</string>
 </resources>

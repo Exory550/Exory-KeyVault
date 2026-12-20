@@ -17,6 +17,7 @@ class Settings(private val sp: SharedPreferences) {
     var screenOff by mutableStateOf(sp.getBoolean("screenoff", true)); private set
     var fails by mutableIntStateOf(sp.getInt("fails", 0)); private set
     var lockedUntil by mutableStateOf(sp.getLong("until", 0L)); private set
+    var backupKeep by mutableIntStateOf(sp.getInt("bkkeep", 5)); private set
     var bio by mutableStateOf(sp.getString("bio", "") ?: ""); private set
 
     fun changeTheme(v: Int) { theme = v; sp.edit().putInt("theme", v).apply() }
@@ -39,6 +40,7 @@ class Settings(private val sp: SharedPreferences) {
         lockedUntil = 0L
         sp.edit().putInt("fails", 0).putLong("until", 0L).apply()
     }
+    fun changeBackupKeep(v: Int) { backupKeep = v; sp.edit().putInt("bkkeep", v).apply() }
     fun changeBio(v: String) { bio = v; sp.edit().putString("bio", v).apply() }
 }
 

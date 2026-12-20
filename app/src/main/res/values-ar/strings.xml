@@ -182,4 +182,16 @@
     <string name="att_save">حفظ في…</string>
     <string name="err_file">تعذّرت قراءة الملف أو أنه أكبر من %1$d ميغابايت.</string>
     <string name="att_warn">حفظ الملف في التخزين يفك تشفيره. احفظه في مكان آمن.</string>
+    <string name="sec_backup">النسخ الاحتياطية</string>
+    <string name="bk_hint">تبقى النسخ الاحتياطية على هذا الجهاز ومشفّرة بكلمة المرور الرئيسية وقت حفظها. تُنشأ نسخة جديدة كل 6 ساعات على الأكثر عند حفظ التغييرات.</string>
+    <string name="bk_keep">عدد النسخ التلقائية المحتفظ بها</string>
+    <string name="bk_off">إيقاف</string>
+    <string name="bk_copies">%1$d نسخ</string>
+    <string name="bk_now">نسخ احتياطي الآن</string>
+    <string name="bk_view">عرض النسخ الاحتياطية</string>
+    <string name="bk_done">تم حفظ النسخة الاحتياطية.</string>
+    <string name="bk_none">لا توجد نسخ احتياطية بعد.</string>
+    <string name="bk_restore">استعادة</string>
+    <string name="bk_restore_title">استعادة هذه النسخة؟</string>
+    <string name="bk_restore_msg">ستُستبدل الخزنة الحالية بهذه النسخة مع الاحتفاظ بنسخة من الحالية. ستفتحها بكلمة المرور الرئيسية وقت حفظها.</string>
 </resources>

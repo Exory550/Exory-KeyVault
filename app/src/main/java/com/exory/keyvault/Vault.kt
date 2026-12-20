@@ -7,12 +7,17 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.Base64
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
+
+class BackupInfo(val name: String, val time: Long, val size: Long)
 
 class Attachment(val name: String, val ref: Int, val size: Int)
 
@@ -38,7 +43,50 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     private var chacha = false
     private var bins: MutableList<ByteArray> = ArrayList()
 
+    var backupKeep = 5
+    var backupIntervalMs = 6L * 3600_000L
+
     fun exists() = file.exists()
+
+    private fun backupDir() = File(file.parentFile, "backups")
+
+    fun backups(): List<BackupInfo> =
+        backupDir().listFiles { f -> Regex("vault-\\d{8}-\\d{6}\\.kdbx").matches(f.name) }
+            ?.sortedByDescending { it.name }?.map { BackupInfo(it.name, it.lastModified(), it.length()) } ?: emptyList()
+
+    private fun copyBackup(): Boolean {
+        if (!file.exists()) return false
+        val dir = backupDir()
+        dir.mkdirs()
+        val name = "vault-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".kdbx"
+        file.copyTo(File(dir, name), overwrite = true)
+        val keep = if (backupKeep <= 0) 10 else backupKeep
+        backups().drop(keep).forEach { File(dir, it.name).delete() }
+        return true
+    }
+
+    private fun maybeBackup() {
+        if (backupKeep <= 0) return
+        val newest = backups().firstOrNull()
+        if (newest != null && System.currentTimeMillis() - newest.time < backupIntervalMs) return
+        copyBackup()
+    }
+
+    fun backupNow(): Boolean = copyBackup()
+
+    fun deleteBackup(name: String) {
+        if (Regex("vault-\\d{8}-\\d{6}\\.kdbx").matches(name)) File(backupDir(), name).delete()
+    }
+
+    fun restoreBackup(name: String): Boolean {
+        if (!Regex("vault-\\d{8}-\\d{6}\\.kdbx").matches(name)) return false
+        val b = File(backupDir(), name)
+        if (!b.exists()) return false
+        if (file.exists()) file.copyTo(File(file.path + ".import-bak"), overwrite = true)
+        b.copyTo(file, overwrite = true)
+        lock()
+        return true
+    }
     fun importBytes(b: ByteArray) {
         if (file.exists()) file.copyTo(File(file.path + ".import-bak"), overwrite = true)
         file.writeBytes(b)
@@ -687,7 +735,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val out = Kdbx.seal(serialize(copy), bins, innerKey, prm!!, tk!!, chacha)
         val tmp = File(file.path + ".tmp")
         tmp.writeBytes(out)
-        if (file.exists()) file.copyTo(File(file.path + ".bak"), overwrite = true)
+        if (file.exists()) {
+            maybeBackup()
+            file.copyTo(File(file.path + ".bak"), overwrite = true)
+        }
         tmp.renameTo(file)
     }
 

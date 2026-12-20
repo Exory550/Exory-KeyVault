@@ -3,6 +3,7 @@ package com.exory.keyvault
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.text.format.Formatter
 import android.view.autofill.AutofillManager
 import android.os.Build
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,6 +55,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun Section(t: String) {
@@ -168,10 +173,11 @@ fun BioEnableDialog(vault: Vault, st: Settings, onDone: (String?) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onLock: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     var showMaster by remember { mutableStateOf(false) }
     var showBio by remember { mutableStateOf(false) }
+    var showBackups by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf("") }
     val bioOk = Bio.available(ctx)
     val afm = remember { ctx.getSystemService(AutofillManager::class.java) }
@@ -222,6 +228,19 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             }
             if (info.isNotEmpty()) Text(info, color = MaterialTheme.colorScheme.primary)
 
+            Section(stringResource(R.string.sec_backup))
+            Text(stringResource(R.string.bk_hint), style = MaterialTheme.typography.bodySmall)
+            Choice(stringResource(R.string.bk_keep),
+                listOf(stringResource(R.string.bk_off) to 0, stringResource(R.string.bk_copies, 3) to 3,
+                    stringResource(R.string.bk_copies, 5) to 5, stringResource(R.string.bk_copies, 10) to 10),
+                st.backupKeep) { st.changeBackupKeep(it); vault.backupKeep = it }
+            OutlinedButton(onClick = {
+                info = ctx.getString(if (vault.backupNow()) R.string.bk_done else R.string.err_open)
+            }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.bk_now)) }
+            OutlinedButton(onClick = { showBackups = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(stringResource(R.string.bk_view))
+            }
+
             Section(stringResource(R.string.af_title))
             Text(stringResource(R.string.af_hint), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(if (afOn) R.string.af_on else R.string.af_off), color = MaterialTheme.colorScheme.primary,
@@ -241,7 +260,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 1.8")
+            Text("Exory KeyVault 1.9")
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))
@@ -258,4 +277,49 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
         }
     }
     if (showBio) BioEnableDialog(vault, st) { msg -> showBio = false; if (msg != null) info = msg }
+    if (showBackups) {
+        BackupsDialog(vault,
+            onRestore = { name ->
+                showBackups = false
+                if (vault.restoreBackup(name)) {
+                    st.changeBio("")
+                    Bio.remove()
+                    st.clearFails()
+                    onLock()
+                }
+            },
+            onClose = { showBackups = false })
+    }
+}
+
+@Composable
+fun BackupsDialog(vault: Vault, onRestore: (String) -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    val list = remember(tick) { vault.backups() }
+    var confirm by remember { mutableStateOf<BackupInfo?>(null) }
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.bk_view)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (list.isEmpty()) Text(stringResource(R.string.bk_none))
+                list.forEach { b ->
+                    Column(Modifier.padding(vertical = 6.dp)) {
+                        Text(SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date(b.time)))
+                        Text(Formatter.formatShortFileSize(ctx, b.size), style = MaterialTheme.typography.bodySmall)
+                        Row {
+                            TextButton(onClick = { confirm = b }) { Text(stringResource(R.string.bk_restore)) }
+                            TextButton(onClick = { vault.deleteBackup(b.name); tick++ }) { Text(stringResource(R.string.btn_delete)) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
+    confirm?.let { b ->
+        AlertDialog(onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.bk_restore_title)) },
+            text = { Text(stringResource(R.string.bk_restore_msg)) },
+            confirmButton = { TextButton(onClick = { confirm = null; onRestore(b.name) }) { Text(stringResource(R.string.bk_restore)) } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.btn_cancel)) } })
+    }
 }

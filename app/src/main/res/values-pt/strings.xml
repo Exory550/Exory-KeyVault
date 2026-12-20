@@ -182,4 +182,16 @@
     <string name="att_save">Salvar em…</string>
     <string name="err_file">Não foi possível ler o arquivo, ou ele é maior que %1$d MB.</string>
     <string name="att_warn">Salvar um arquivo no armazenamento o descriptografa. Guarde-o em local seguro.</string>
+    <string name="sec_backup">Backups</string>
+    <string name="bk_hint">Os backups ficam neste dispositivo, criptografados com a senha mestra vigente ao serem salvos. Um novo é criado, no máximo, a cada 6 horas ao salvar alterações.</string>
+    <string name="bk_keep">Backups automáticos a manter</string>
+    <string name="bk_off">Desativado</string>
+    <string name="bk_copies">%1$d cópias</string>
+    <string name="bk_now">Fazer backup agora</string>
+    <string name="bk_view">Ver backups</string>
+    <string name="bk_done">Backup salvo.</string>
+    <string name="bk_none">Nenhum backup ainda.</string>
+    <string name="bk_restore">Restaurar</string>
+    <string name="bk_restore_title">Restaurar este backup?</string>
+    <string name="bk_restore_msg">O cofre atual é substituído por este backup e uma cópia do atual é mantida. Você o desbloqueará com a senha mestra vigente quando foi salvo.</string>
 </resources>

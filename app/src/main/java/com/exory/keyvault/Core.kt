@@ -16,7 +16,10 @@ object Core {
     @Synchronized
     fun vault(ctx: Context): Vault {
         val c = ctx.applicationContext
-        return v ?: Vault(File(c.filesDir, "vault.kdbx"), argon2ktFn()).also { v = it }
+        return v ?: Vault(File(c.filesDir, "vault.kdbx"), argon2ktFn()).also {
+            it.backupKeep = settings(c).backupKeep
+            v = it
+        }
     }
 
     @Synchronized
