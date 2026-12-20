@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d 天</string>
     <string name="hc_group_n">%1$d 个条目在使用</string>
     <string name="hc_note">在本设备上离线检查，数据不会离开保险库。点按条目即可修复。</string>
+    <string name="menu_groups">管理分组</string>
+    <string name="gr_title">分组</string>
+    <string name="gr_add_sub">添加子分组</string>
+    <string name="gr_rename">重命名</string>
+    <string name="gr_move">移动到…</string>
+    <string name="gr_name">分组名称</string>
+    <string name="gr_delete_title">删除分组？</string>
+    <string name="gr_delete_msg">此分组共有 %1$d 个条目（含子分组）。</string>
+    <string name="gr_keep">将内容移到上级分组</string>
+    <string name="gr_delete_all">删除分组及其条目</string>
+    <string name="gr_move_title">将分组移动到</string>
+    <string name="gr_none">没有其他可移动的位置。</string>
+    <string name="gr_hint">点按分组可添加子分组、重命名、移动或删除。数字为该分组直接包含的条目数。</string>
 </resources>

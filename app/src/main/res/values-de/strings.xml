@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d Tage</string>
     <string name="hc_group_n">Verwendet von %1$d Einträgen</string>
     <string name="hc_note">Offline auf diesem Gerät geprüft. Nichts verlässt den Tresor. Tippe auf einen Eintrag, um ihn zu beheben.</string>
+    <string name="menu_groups">Gruppen verwalten</string>
+    <string name="gr_title">Gruppen</string>
+    <string name="gr_add_sub">Untergruppe hinzufügen</string>
+    <string name="gr_rename">Umbenennen</string>
+    <string name="gr_move">Verschieben nach…</string>
+    <string name="gr_name">Gruppenname</string>
+    <string name="gr_delete_title">Gruppe löschen?</string>
+    <string name="gr_delete_msg">Diese Gruppe enthält insgesamt %1$d Einträge, einschließlich ihrer Untergruppen.</string>
+    <string name="gr_keep">Inhalt in die übergeordnete Gruppe verschieben</string>
+    <string name="gr_delete_all">Gruppe und Einträge löschen</string>
+    <string name="gr_move_title">Gruppe verschieben nach</string>
+    <string name="gr_none">Kein anderes Ziel verfügbar.</string>
+    <string name="gr_hint">Tippe auf eine Gruppe, um eine Untergruppe hinzuzufügen, sie umzubenennen, zu verschieben oder zu löschen. Die Zahl zeigt die direkten Einträge.</string>
 </resources>

@@ -235,13 +235,13 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onBa
 
             Section(stringResource(R.string.sec_database))
             Text(stringResource(R.string.entries_count, vault.entries.size))
-            Text(stringResource(R.string.db_groups, vault.groups.size))
+            Text(stringResource(R.string.db_groups, vault.groupTree.size))
             Text(stringResource(R.string.db_format))
             Text(stringResource(R.string.db_crypto))
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 1.6")
+            Text("Exory KeyVault 1.7")
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))

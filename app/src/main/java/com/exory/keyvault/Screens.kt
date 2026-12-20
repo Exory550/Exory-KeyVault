@@ -266,7 +266,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () -> Unit, onLock: () -> Unit) {
+fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () -> Unit, onGroups: () -> Unit, onLock: () -> Unit) {
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -293,7 +293,8 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) ctx.contentResolver.openOutputStream(uri)?.use { it.write(vault.exportBytes()) }
     }
-    val groups = remember(tick) { vault.groups }
+    val tree = remember(tick) { vault.groupTree }
+    val subIds = remember(tree, group) { subtreeIds(tree, group) }
     val tags = remember(tick) { vault.allTags }
     val iconMap = remember(tick) { vault.icons }
     val bmpCache = remember(tick) { HashMap<String, ImageBitmap?>() }
@@ -303,7 +304,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
         val cmp: Comparator<Entry> =
             if (st.sort == 1) compareByDescending<Entry> { it.modified } else compareBy<Entry> { it.title.lowercase() }
         vault.entries.filter {
-            (group.isEmpty() || it.group == group) && (!onlyFav || it.fav) &&
+            (group.isEmpty() || it.groupId in subIds) && (!onlyFav || it.fav) &&
                 (tag.isEmpty() || it.tags.any { x -> x.equals(tag, true) }) &&
                 (q.isEmpty() || it.title.contains(q, true) || it.user.contains(q, true) ||
                     it.url.contains(q, true) || it.tags.any { x -> x.contains(q, true) })
@@ -319,6 +320,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_health)) }, onClick = { menu = false; onHealth() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_groups)) }, onClick = { menu = false; onGroups() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_lock)) }, onClick = { menu = false; onLock() })
@@ -338,7 +340,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav && tag.isEmpty()) { group = ""; onlyFav = false; tag = "" } }
                 item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav } }
-                items(groups) { g -> Chip(g, group == g) { group = if (group == g) "" else g } }
+                items(tree.filter { !it.isRoot }) { g -> Chip(g.path, group == g.id) { group = if (group == g.id) "" else g.id } }
                 items(tags) { t -> Chip("#" + t, tag == t) { tag = if (tag == t) "" else t } }
             }
             Text(stringResource(R.string.entries_count, items.size), style = MaterialTheme.typography.bodySmall,
@@ -488,7 +490,9 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
     var pass by remember { mutableStateOf(initial?.pass ?: "") }
     var url by remember { mutableStateOf(initial?.url ?: "") }
     var notes by remember { mutableStateOf(initial?.notes ?: "") }
-    var group by remember { mutableStateOf(initial?.group ?: defaultGroup) }
+    val tree = remember { vault.groupTree }
+    val rootId = tree.firstOrNull()?.id ?: ""
+    var group by remember { mutableStateOf(initial?.groupId?.takeIf { it.isNotEmpty() } ?: defaultGroup.ifEmpty { rootId }) }
     var fav by remember { mutableStateOf(initial?.fav ?: false) }
     var newGroup by remember { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
@@ -553,11 +557,14 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                 Spacer(Modifier.height(8.dp))
                 Box {
                     OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.lbl_group, group.ifBlank { vault.rootName }))
+                        val cur = tree.firstOrNull { it.id == group }
+                        Text(stringResource(R.string.lbl_group, if (cur == null || cur.isRoot) vault.rootName else cur.path))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        vault.groups.forEach { g ->
-                            DropdownMenuItem(text = { Text(g) }, onClick = { group = g; menu = false })
+                        tree.forEach { g ->
+                            DropdownMenuItem(
+                                text = { Text("\u2003".repeat(g.depth) + (if (g.isRoot) vault.rootName else g.name)) },
+                                onClick = { group = g.id; menu = false })
                         }
                     }
                 }
@@ -567,13 +574,14 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
         },
         confirmButton = {
             TextButton(enabled = title.isNotBlank() && pass.isNotEmpty() && otpValid, onClick = {
+                val gid = if (newGroup.isNotBlank()) vault.addGroup(newGroup.trim(), group) else group
                 onSave(
                     Entry(initial?.id ?: UUID.randomUUID().toString(),
                         title.trim(), user.trim(), pass, url.trim(), notes.trim(),
-                        if (newGroup.isNotBlank()) newGroup.trim() else group, fav,
+                        "", fav,
                         icon = if (iconCleared) "" else (initial?.icon ?: ""),
                         otp = if (otp.isBlank()) "" else (Totp.uri(otp, title.trim()) ?: ""),
-                        tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }),
+                        tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }, groupId = gid),
                     newIcon)
             }) { Text(stringResource(R.string.btn_save)) }
         },

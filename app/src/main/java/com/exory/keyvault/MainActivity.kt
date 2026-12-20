@@ -145,8 +145,10 @@ fun App(vault: Vault, unlocked: MutableState<Boolean>, st: Settings,
             SettingsScreen(vault, st, onSecureChanged) { screen = "list" }
         } else if (screen == "health") {
             HealthScreen(vault, st) { screen = "list" }
+        } else if (screen == "groups") {
+            GroupsScreen(vault) { screen = "list" }
         } else {
-            ListScreen(vault, st, { screen = "settings" }, { screen = "health" }, onLock)
+            ListScreen(vault, st, { screen = "settings" }, { screen = "health" }, { screen = "groups" }, onLock)
         }
     }
 }

@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d dias</string>
     <string name="hc_group_n">Usada em %1$d entradas</string>
     <string name="hc_note">Verificado offline neste dispositivo. Nada sai do cofre. Toque em uma entrada para corrigi-la.</string>
+    <string name="menu_groups">Gerenciar grupos</string>
+    <string name="gr_title">Grupos</string>
+    <string name="gr_add_sub">Adicionar subgrupo</string>
+    <string name="gr_rename">Renomear</string>
+    <string name="gr_move">Mover para…</string>
+    <string name="gr_name">Nome do grupo</string>
+    <string name="gr_delete_title">Excluir grupo?</string>
+    <string name="gr_delete_msg">Este grupo contém %1$d entradas no total, incluindo seus subgrupos.</string>
+    <string name="gr_keep">Mover o conteúdo para o grupo pai</string>
+    <string name="gr_delete_all">Excluir grupo e entradas</string>
+    <string name="gr_move_title">Mover grupo para</string>
+    <string name="gr_none">Nenhum outro destino.</string>
+    <string name="gr_hint">Toque em um grupo para adicionar um subgrupo, renomeá-lo, movê-lo ou excluí-lo. O número indica as entradas diretas.</string>
 </resources>

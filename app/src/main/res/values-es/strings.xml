@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d días</string>
     <string name="hc_group_n">Usada en %1$d entradas</string>
     <string name="hc_note">Comprobado sin conexión en este dispositivo. Nada sale de la bóveda. Toca una entrada para corregirla.</string>
+    <string name="menu_groups">Administrar grupos</string>
+    <string name="gr_title">Grupos</string>
+    <string name="gr_add_sub">Añadir subgrupo</string>
+    <string name="gr_rename">Renombrar</string>
+    <string name="gr_move">Mover a…</string>
+    <string name="gr_name">Nombre del grupo</string>
+    <string name="gr_delete_title">¿Eliminar grupo?</string>
+    <string name="gr_delete_msg">Este grupo contiene %1$d entradas en total, incluidos sus subgrupos.</string>
+    <string name="gr_keep">Mover el contenido al grupo superior</string>
+    <string name="gr_delete_all">Eliminar grupo y entradas</string>
+    <string name="gr_move_title">Mover grupo a</string>
+    <string name="gr_none">No hay otro destino.</string>
+    <string name="gr_hint">Toca un grupo para añadir un subgrupo, renombrarlo, moverlo o eliminarlo. El número indica cuántas entradas contiene directamente.</string>
 </resources>

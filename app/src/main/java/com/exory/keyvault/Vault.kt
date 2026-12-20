@@ -14,12 +14,17 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
+class GroupInfo(
+    val id: String, val name: String, val parentId: String, val depth: Int,
+    val path: String, val count: Int, val isRoot: Boolean
+)
+
 data class Entry(
     val id: String, val title: String, val user: String, val pass: String,
     val url: String, val notes: String, val group: String = "",
     val fav: Boolean = false, val modified: Long = 0L, val icon: String = "",
     val otp: String = "", val tags: List<String> = emptyList(),
-    val extra: List<String> = emptyList()
+    val extra: List<String> = emptyList(), val groupId: String = ""
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -116,23 +121,139 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     private fun rootGroupEl(): Element =
         child(doc!!.getElementsByTagName("Root").item(0) as Element, "Group")!!
 
-    private fun groupEls(): List<Element> {
-        val rb = recycleId()
-        val nl = doc!!.getElementsByTagName("Group")
-        return (0 until nl.length).map { nl.item(it) as Element }
-            .filter { rb == null || child(it, "UUID")?.textContent != rb }
+    private fun gid(g: Element): String = child(g, "UUID")?.textContent ?: ""
+
+    private fun gname(g: Element): String = child(g, "Name")?.textContent ?: ""
+
+    private fun subGroups(g: Element): List<Element> {
+        val out = ArrayList<Element>()
+        var n = g.firstChild
+        while (n != null) {
+            if (n is Element && n.tagName == "Group") out.add(n)
+            n = n.nextSibling
+        }
+        return out
     }
 
-    private fun groupEl(name: String): Element {
-        groupEls().firstOrNull { child(it, "Name")?.textContent == name }?.let { return it }
+    private fun allGroupEls(): List<Element> {
+        val nl = doc!!.getElementsByTagName("Group")
+        return (0 until nl.length).map { nl.item(it) as Element }
+    }
+
+    private fun groupById(id: String): Element? =
+        if (id.isBlank()) null else allGroupEls().firstOrNull { gid(it) == id }
+
+    private fun excludedIds(): Set<String> {
+        val rb = recycleId() ?: return emptySet()
+        val bin = groupById(rb) ?: return emptySet()
+        val out = HashSet<String>()
+        fun walk(g: Element) {
+            out.add(gid(g))
+            for (c in subGroups(g)) walk(c)
+        }
+        walk(bin)
+        return out
+    }
+
+    private fun groupEls(): List<Element> {
+        val ex = excludedIds()
+        return allGroupEls().filter { gid(it) !in ex }
+    }
+
+    private fun createGroup(name: String, parent: Element): Element {
         val g = el("Group")
         g.appendChild(el("UUID", b64(Kdbx.rand(16))))
         g.appendChild(el("Name", name))
         g.appendChild(el("IconID", "48"))
         g.appendChild(times())
         g.appendChild(el("IsExpanded", "True"))
-        rootGroupEl().appendChild(g)
+        parent.appendChild(g)
         return g
+    }
+
+    private fun groupEl(name: String): Element =
+        groupEls().firstOrNull { gname(it) == name } ?: createGroup(name, rootGroupEl())
+
+    private fun pathOf(g: Element): String {
+        val root = rootGroupEl()
+        val parts = ArrayList<String>()
+        var cur: Element? = g
+        while (cur != null && cur !== root && cur.tagName == "Group") {
+            parts.add(gname(cur))
+            cur = cur.parentNode as? Element
+        }
+        return parts.reversed().joinToString(" / ")
+    }
+
+    val groupTree: List<GroupInfo>
+        get() {
+            if (doc == null) return emptyList()
+            val ex = excludedIds()
+            val out = ArrayList<GroupInfo>()
+            fun walk(g: Element, parentId: String, depth: Int) {
+                val id = gid(g)
+                if (id in ex) return
+                var count = 0
+                var n = g.firstChild
+                while (n != null) {
+                    if (n is Element && n.tagName == "Entry") count++
+                    n = n.nextSibling
+                }
+                out.add(GroupInfo(id, gname(g), parentId, depth, if (depth == 0) "" else pathOf(g), count, depth == 0))
+                for (c in subGroups(g)) walk(c, id, depth + 1)
+            }
+            walk(rootGroupEl(), "", 0)
+            return out
+        }
+
+    fun addGroup(name: String, parentId: String): String {
+        val parent = groupById(parentId) ?: rootGroupEl()
+        val g = createGroup(name, parent)
+        save()
+        return gid(g)
+    }
+
+    fun renameGroup(id: String, name: String) {
+        val g = groupById(id) ?: return
+        child(g, "Name")?.textContent = name
+        save()
+    }
+
+    fun moveGroup(id: String, newParentId: String): Boolean {
+        val g = groupById(id) ?: return false
+        val p = groupById(newParentId) ?: return false
+        if (g === rootGroupEl() || g === p) return false
+        var cur: Element? = p
+        while (cur != null) {
+            if (cur === g) return false
+            cur = cur.parentNode as? Element
+        }
+        p.appendChild(g)
+        save()
+        return true
+    }
+
+    fun deleteGroup(id: String, keepContents: Boolean) {
+        val g = groupById(id) ?: return
+        if (g === rootGroupEl()) return
+        val parent = g.parentNode as? Element ?: return
+        if (keepContents) {
+            val kids = ArrayList<org.w3c.dom.Node>()
+            var n = g.firstChild
+            while (n != null) {
+                if (n is Element && (n.tagName == "Entry" || n.tagName == "Group")) kids.add(n)
+                n = n.nextSibling
+            }
+            kids.forEach { parent.appendChild(it) }
+            parent.removeChild(g)
+            save()
+        } else {
+            val refs = g.getElementsByTagName("CustomIconUUID")
+            val icons = (0 until refs.length).map { refs.item(it).textContent }.distinct()
+            parent.removeChild(g)
+            icons.forEach { dropIconIfUnused(it) }
+            save()
+        }
     }
 
     val groups: List<String>
@@ -143,11 +264,11 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         get() = if (doc == null) "" else child(rootGroupEl(), "Name")?.textContent ?: ""
 
     private fun entryEls(): List<Element> {
-        val rb = recycleId()
+        val ex = excludedIds()
         val nl = doc!!.getElementsByTagName("Entry")
         return (0 until nl.length).map { nl.item(it) as Element }.filter {
             val g = it.parentNode as? Element
-            g != null && g.tagName == "Group" && (rb == null || child(g, "UUID")?.textContent != rb)
+            g != null && g.tagName == "Group" && gid(g) !in ex
         }
     }
 
@@ -279,11 +400,12 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     private fun toEntry(e: Element) = Entry(
         child(e, "UUID")?.textContent ?: "", getField(e, "Title"), getField(e, "UserName"),
         getField(e, "Password"), getField(e, "URL"), getField(e, "Notes"),
-        (e.parentNode as? Element)?.let { child(it, "Name")?.textContent } ?: "",
+        (e.parentNode as? Element)?.takeIf { it.tagName == "Group" }?.let { pathOf(it) } ?: "",
         isFav(e),
         parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent }),
         child(e, "CustomIconUUID")?.textContent ?: "",
-        otpOf(e), tagList(e), extraUrls(e)
+        otpOf(e), tagList(e), extraUrls(e),
+        (e.parentNode as? Element)?.takeIf { it.tagName == "Group" }?.let { gid(it) } ?: ""
     )
 
     val icons: Map<String, ByteArray>
@@ -398,7 +520,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val oldIcon = child(e, "CustomIconUUID")?.textContent ?: ""
         val iconId = if (newIcon != null) addIcon(newIcon) else x.icon
         setIconRef(e, iconId)
-        val target = if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
+        val target = groupById(x.groupId) ?: if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
         if (e.parentNode != target) target.appendChild(e)
         if (oldIcon != iconId) dropIconIfUnused(oldIcon)
         save()

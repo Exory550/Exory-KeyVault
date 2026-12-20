@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d يومًا</string>
     <string name="hc_group_n">مستخدمة في %1$d إدخالات</string>
     <string name="hc_note">تم الفحص دون اتصال على هذا الجهاز. لا شيء يغادر الخزنة. اضغط على إدخال لإصلاحه.</string>
+    <string name="menu_groups">إدارة المجموعات</string>
+    <string name="gr_title">المجموعات</string>
+    <string name="gr_add_sub">إضافة مجموعة فرعية</string>
+    <string name="gr_rename">إعادة التسمية</string>
+    <string name="gr_move">نقل إلى…</string>
+    <string name="gr_name">اسم المجموعة</string>
+    <string name="gr_delete_title">حذف المجموعة؟</string>
+    <string name="gr_delete_msg">تحتوي هذه المجموعة على %1$d إدخالات في المجمل بما فيها المجموعات الفرعية.</string>
+    <string name="gr_keep">نقل المحتويات إلى المجموعة الأصل</string>
+    <string name="gr_delete_all">حذف المجموعة والإدخالات</string>
+    <string name="gr_move_title">نقل المجموعة إلى</string>
+    <string name="gr_none">لا توجد وجهة أخرى.</string>
+    <string name="gr_hint">اضغط على مجموعة لإضافة مجموعة فرعية أو إعادة تسميتها أو نقلها أو حذفها. الرقم هو عدد الإدخالات المباشرة فيها.</string>
 </resources>

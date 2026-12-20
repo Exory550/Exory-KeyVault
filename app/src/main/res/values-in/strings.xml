@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d hari</string>
     <string name="hc_group_n">Dipakai oleh %1$d entri</string>
     <string name="hc_note">Diperiksa offline di perangkat ini. Tidak ada data yang keluar dari vault. Ketuk entri untuk memperbaikinya.</string>
+    <string name="menu_groups">Kelola grup</string>
+    <string name="gr_title">Grup</string>
+    <string name="gr_add_sub">Tambah subgrup</string>
+    <string name="gr_rename">Ganti nama</string>
+    <string name="gr_move">Pindahkan ke…</string>
+    <string name="gr_name">Nama grup</string>
+    <string name="gr_delete_title">Hapus grup?</string>
+    <string name="gr_delete_msg">Grup ini berisi %1$d entri secara total, termasuk subgrupnya.</string>
+    <string name="gr_keep">Pindahkan isi ke induk</string>
+    <string name="gr_delete_all">Hapus grup dan entrinya</string>
+    <string name="gr_move_title">Pindahkan grup ke</string>
+    <string name="gr_none">Tidak ada tujuan lain.</string>
+    <string name="gr_hint">Ketuk grup untuk menambah subgrup, mengganti nama, memindahkan, atau menghapusnya. Angka menunjukkan jumlah entri langsung di grup itu.</string>
 </resources>

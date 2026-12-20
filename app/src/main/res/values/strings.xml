@@ -164,4 +164,17 @@
     <string name="hc_age">%1$d days</string>
     <string name="hc_group_n">Used by %1$d entries</string>
     <string name="hc_note">Checked offline on this device. Nothing leaves the vault. Tap an entry to fix it.</string>
+    <string name="menu_groups">Manage groups</string>
+    <string name="gr_title">Groups</string>
+    <string name="gr_add_sub">Add subgroup</string>
+    <string name="gr_rename">Rename</string>
+    <string name="gr_move">Move to…</string>
+    <string name="gr_name">Group name</string>
+    <string name="gr_delete_title">Delete group?</string>
+    <string name="gr_delete_msg">This group holds %1$d entries in total, including its subgroups.</string>
+    <string name="gr_keep">Move contents to parent</string>
+    <string name="gr_delete_all">Delete group and entries</string>
+    <string name="gr_move_title">Move group to</string>
+    <string name="gr_none">No other place to move to.</string>
+    <string name="gr_hint">Tap a group to add a subgroup, rename, move or delete it. The number is how many entries it holds directly.</string>
 </resources>
