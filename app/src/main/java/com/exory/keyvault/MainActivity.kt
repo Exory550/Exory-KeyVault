@@ -143,8 +143,10 @@ fun App(vault: Vault, unlocked: MutableState<Boolean>, st: Settings,
         BackHandler(enabled = screen != "list") { screen = "list" }
         if (screen == "settings") {
             SettingsScreen(vault, st, onSecureChanged) { screen = "list" }
+        } else if (screen == "health") {
+            HealthScreen(vault, st) { screen = "list" }
         } else {
-            ListScreen(vault, st, { screen = "settings" }, onLock)
+            ListScreen(vault, st, { screen = "settings" }, { screen = "health" }, onLock)
         }
     }
 }

@@ -152,4 +152,16 @@
     <string name="af_choose">Preencher com…</string>
     <string name="af_no_match">Nenhum login salvo corresponde a %1$s. Escolha uma entrada apenas se confiar neste app ou site.</string>
     <string name="af_show_all">Mostrar todas as entradas</string>
+    <string name="menu_health">Verificação de segurança</string>
+    <string name="hc_title">Saúde das senhas</string>
+    <string name="hc_score">Pontuação: %1$d / 100</string>
+    <string name="hc_ok">Nenhum problema encontrado.</string>
+    <string name="hc_reused">Senhas reutilizadas</string>
+    <string name="hc_weak">Senhas fracas</string>
+    <string name="hc_common">Senhas muito comuns</string>
+    <string name="hc_old">Sem alteração há mais de um ano</string>
+    <string name="hc_empty">Entradas sem senha</string>
+    <string name="hc_age">%1$d dias</string>
+    <string name="hc_group_n">Usada em %1$d entradas</string>
+    <string name="hc_note">Verificado offline neste dispositivo. Nada sai do cofre. Toque em uma entrada para corrigi-la.</string>
 </resources>

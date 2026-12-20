@@ -152,4 +152,16 @@
     <string name="af_choose">Fill with…</string>
     <string name="af_no_match">No saved login matches %1$s. Only pick an entry if you trust this app or site.</string>
     <string name="af_show_all">Show all entries</string>
+    <string name="menu_health">Health check</string>
+    <string name="hc_title">Password health</string>
+    <string name="hc_score">Score: %1$d / 100</string>
+    <string name="hc_ok">No problems found.</string>
+    <string name="hc_reused">Reused passwords</string>
+    <string name="hc_weak">Weak passwords</string>
+    <string name="hc_common">Commonly used passwords</string>
+    <string name="hc_old">Not changed in over a year</string>
+    <string name="hc_empty">Entries without a password</string>
+    <string name="hc_age">%1$d days</string>
+    <string name="hc_group_n">Used by %1$d entries</string>
+    <string name="hc_note">Checked offline on this device. Nothing leaves the vault. Tap an entry to fix it.</string>
 </resources>

@@ -152,4 +152,16 @@
     <string name="af_choose">Rellenar con…</string>
     <string name="af_no_match">Ningún inicio de sesión guardado coincide con %1$s. Elige una entrada solo si confías en esta app o sitio.</string>
     <string name="af_show_all">Mostrar todas las entradas</string>
+    <string name="menu_health">Revisión de seguridad</string>
+    <string name="hc_title">Seguridad de contraseñas</string>
+    <string name="hc_score">Puntuación: %1$d / 100</string>
+    <string name="hc_ok">No se encontraron problemas.</string>
+    <string name="hc_reused">Contraseñas reutilizadas</string>
+    <string name="hc_weak">Contraseñas débiles</string>
+    <string name="hc_common">Contraseñas muy comunes</string>
+    <string name="hc_old">Sin cambios en más de un año</string>
+    <string name="hc_empty">Entradas sin contraseña</string>
+    <string name="hc_age">%1$d días</string>
+    <string name="hc_group_n">Usada en %1$d entradas</string>
+    <string name="hc_note">Comprobado sin conexión en este dispositivo. Nada sale de la bóveda. Toca una entrada para corregirla.</string>
 </resources>

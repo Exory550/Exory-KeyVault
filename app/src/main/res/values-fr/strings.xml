@@ -152,4 +152,16 @@
     <string name="af_choose">Remplir avec…</string>
     <string name="af_no_match">Aucun identifiant enregistré ne correspond à %1$s. Ne choisissez une entrée que si vous faites confiance à cette app ou à ce site.</string>
     <string name="af_show_all">Afficher toutes les entrées</string>
+    <string name="menu_health">Contrôle de sécurité</string>
+    <string name="hc_title">Santé des mots de passe</string>
+    <string name="hc_score">Score : %1$d / 100</string>
+    <string name="hc_ok">Aucun problème détecté.</string>
+    <string name="hc_reused">Mots de passe réutilisés</string>
+    <string name="hc_weak">Mots de passe faibles</string>
+    <string name="hc_common">Mots de passe courants</string>
+    <string name="hc_old">Inchangés depuis plus d\'un an</string>
+    <string name="hc_empty">Entrées sans mot de passe</string>
+    <string name="hc_age">%1$d jours</string>
+    <string name="hc_group_n">Utilisé par %1$d entrées</string>
+    <string name="hc_note">Vérifié hors ligne sur cet appareil. Rien ne quitte le coffre. Touchez une entrée pour la corriger.</string>
 </resources>

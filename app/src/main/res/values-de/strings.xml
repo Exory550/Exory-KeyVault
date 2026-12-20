@@ -152,4 +152,16 @@
     <string name="af_choose">Ausfüllen mit…</string>
     <string name="af_no_match">Kein gespeicherter Login passt zu %1$s. Wähle nur dann einen Eintrag, wenn du dieser App oder Website vertraust.</string>
     <string name="af_show_all">Alle Einträge anzeigen</string>
+    <string name="menu_health">Sicherheitscheck</string>
+    <string name="hc_title">Passwort-Gesundheit</string>
+    <string name="hc_score">Bewertung: %1$d / 100</string>
+    <string name="hc_ok">Keine Probleme gefunden.</string>
+    <string name="hc_reused">Wiederverwendete Passwörter</string>
+    <string name="hc_weak">Schwache Passwörter</string>
+    <string name="hc_common">Häufig verwendete Passwörter</string>
+    <string name="hc_old">Seit über einem Jahr unverändert</string>
+    <string name="hc_empty">Einträge ohne Passwort</string>
+    <string name="hc_age">%1$d Tage</string>
+    <string name="hc_group_n">Verwendet von %1$d Einträgen</string>
+    <string name="hc_note">Offline auf diesem Gerät geprüft. Nichts verlässt den Tresor. Tippe auf einen Eintrag, um ihn zu beheben.</string>
 </resources>

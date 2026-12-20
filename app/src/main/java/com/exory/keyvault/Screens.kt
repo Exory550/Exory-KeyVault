@@ -83,17 +83,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-fun strengthBits(p: String): Double {
-    if (p.isEmpty()) return 0.0
-    var pool = 0
-    if (p.any { it.isLowerCase() }) pool += 26
-    if (p.any { it.isUpperCase() }) pool += 26
-    if (p.any { it.isDigit() }) pool += 10
-    if (p.any { !it.isLetterOrDigit() }) pool += 32
-    if (pool == 0) pool = 10
-    return p.length * (Math.log(pool.toDouble()) / Math.log(2.0))
-}
-
 @Composable
 fun StrengthBar(p: String, bitsOverride: Double? = null) {
     val bits = bitsOverride ?: strengthBits(p)
@@ -277,7 +266,7 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () -> Unit) {
+fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () -> Unit, onLock: () -> Unit) {
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -329,6 +318,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onLock: () ->
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_health)) }, onClick = { menu = false; onHealth() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = { menu = false; saver.launch("keyvault.kdbx") })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_lock)) }, onClick = { menu = false; onLock() })

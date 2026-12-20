@@ -152,4 +152,16 @@
     <string name="af_choose">Isi dengan…</string>
     <string name="af_no_match">Tidak ada login tersimpan yang cocok dengan %1$s. Pilih entri hanya jika kamu memercayai aplikasi atau situs ini.</string>
     <string name="af_show_all">Tampilkan semua entri</string>
+    <string name="menu_health">Cek kesehatan</string>
+    <string name="hc_title">Kesehatan password</string>
+    <string name="hc_score">Skor: %1$d / 100</string>
+    <string name="hc_ok">Tidak ada masalah ditemukan.</string>
+    <string name="hc_reused">Password yang dipakai ganda</string>
+    <string name="hc_weak">Password lemah</string>
+    <string name="hc_common">Password yang umum dipakai</string>
+    <string name="hc_old">Lebih dari setahun tidak diubah</string>
+    <string name="hc_empty">Entri tanpa password</string>
+    <string name="hc_age">%1$d hari</string>
+    <string name="hc_group_n">Dipakai oleh %1$d entri</string>
+    <string name="hc_note">Diperiksa offline di perangkat ini. Tidak ada data yang keluar dari vault. Ketuk entri untuk memperbaikinya.</string>
 </resources>

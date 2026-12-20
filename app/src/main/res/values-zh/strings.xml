@@ -152,4 +152,16 @@
     <string name="af_choose">使用以下条目填充…</string>
     <string name="af_no_match">没有与 %1$s 匹配的已保存登录。仅在你信任此应用或网站时才选择条目。</string>
     <string name="af_show_all">显示所有条目</string>
+    <string name="menu_health">安全检查</string>
+    <string name="hc_title">密码健康度</string>
+    <string name="hc_score">得分：%1$d / 100</string>
+    <string name="hc_ok">未发现问题。</string>
+    <string name="hc_reused">重复使用的密码</string>
+    <string name="hc_weak">弱密码</string>
+    <string name="hc_common">常见密码</string>
+    <string name="hc_old">超过一年未更改</string>
+    <string name="hc_empty">没有密码的条目</string>
+    <string name="hc_age">%1$d 天</string>
+    <string name="hc_group_n">%1$d 个条目在使用</string>
+    <string name="hc_note">在本设备上离线检查，数据不会离开保险库。点按条目即可修复。</string>
 </resources>

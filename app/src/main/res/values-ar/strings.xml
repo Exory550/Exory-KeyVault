@@ -152,4 +152,16 @@
     <string name="af_choose">التعبئة باستخدام…</string>
     <string name="af_no_match">لا يوجد تسجيل دخول محفوظ يطابق ⁨%1$s⁩. اختر إدخالًا فقط إذا كنت تثق بهذا التطبيق أو الموقع.</string>
     <string name="af_show_all">عرض كل الإدخالات</string>
+    <string name="menu_health">فحص السلامة</string>
+    <string name="hc_title">سلامة كلمات المرور</string>
+    <string name="hc_score">النتيجة: %1$d / 100</string>
+    <string name="hc_ok">لم يتم العثور على مشاكل.</string>
+    <string name="hc_reused">كلمات مرور مكررة</string>
+    <string name="hc_weak">كلمات مرور ضعيفة</string>
+    <string name="hc_common">كلمات مرور شائعة الاستخدام</string>
+    <string name="hc_old">لم تتغير منذ أكثر من سنة</string>
+    <string name="hc_empty">إدخالات بلا كلمة مرور</string>
+    <string name="hc_age">%1$d يومًا</string>
+    <string name="hc_group_n">مستخدمة في %1$d إدخالات</string>
+    <string name="hc_note">تم الفحص دون اتصال على هذا الجهاز. لا شيء يغادر الخزنة. اضغط على إدخال لإصلاحه.</string>
 </resources>
