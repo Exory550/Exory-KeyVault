@@ -177,4 +177,9 @@
     <string name="gr_move_title">Gruppe verschieben nach</string>
     <string name="gr_none">Kein anderes Ziel verfügbar.</string>
     <string name="gr_hint">Tippe auf eine Gruppe, um eine Untergruppe hinzuzufügen, sie umzubenennen, zu verschieben oder zu löschen. Die Zahl zeigt die direkten Einträge.</string>
+    <string name="att_title">Anhänge</string>
+    <string name="btn_add_file">Datei hinzufügen</string>
+    <string name="att_save">Speichern unter…</string>
+    <string name="err_file">Die Datei konnte nicht gelesen werden oder ist größer als %1$d MB.</string>
+    <string name="att_warn">Beim Speichern in den Speicher wird die Datei entschlüsselt. Bewahre sie sicher auf.</string>
 </resources>

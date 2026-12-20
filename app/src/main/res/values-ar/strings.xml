@@ -177,4 +177,9 @@
     <string name="gr_move_title">نقل المجموعة إلى</string>
     <string name="gr_none">لا توجد وجهة أخرى.</string>
     <string name="gr_hint">اضغط على مجموعة لإضافة مجموعة فرعية أو إعادة تسميتها أو نقلها أو حذفها. الرقم هو عدد الإدخالات المباشرة فيها.</string>
+    <string name="att_title">المرفقات</string>
+    <string name="btn_add_file">إضافة ملف</string>
+    <string name="att_save">حفظ في…</string>
+    <string name="err_file">تعذّرت قراءة الملف أو أنه أكبر من %1$d ميغابايت.</string>
+    <string name="att_warn">حفظ الملف في التخزين يفك تشفيره. احفظه في مكان آمن.</string>
 </resources>

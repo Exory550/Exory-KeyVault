@@ -177,4 +177,9 @@
     <string name="gr_move_title">Move group to</string>
     <string name="gr_none">No other place to move to.</string>
     <string name="gr_hint">Tap a group to add a subgroup, rename, move or delete it. The number is how many entries it holds directly.</string>
+    <string name="att_title">Attachments</string>
+    <string name="btn_add_file">Add file</string>
+    <string name="att_save">Save to…</string>
+    <string name="err_file">Couldn\'t read that file, or it is larger than %1$d MB.</string>
+    <string name="att_warn">Saving a file to storage decrypts it. Keep it somewhere safe.</string>
 </resources>

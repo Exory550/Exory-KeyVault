@@ -177,4 +177,9 @@
     <string name="gr_move_title">将分组移动到</string>
     <string name="gr_none">没有其他可移动的位置。</string>
     <string name="gr_hint">点按分组可添加子分组、重命名、移动或删除。数字为该分组直接包含的条目数。</string>
+    <string name="att_title">附件</string>
+    <string name="btn_add_file">添加文件</string>
+    <string name="att_save">另存为…</string>
+    <string name="err_file">无法读取该文件，或文件超过 %1$d MB。</string>
+    <string name="att_warn">将文件保存到存储空间会解除加密，请妥善保管。</string>
 </resources>

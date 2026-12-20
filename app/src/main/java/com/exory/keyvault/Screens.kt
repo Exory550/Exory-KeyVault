@@ -2,6 +2,7 @@ package com.exory.keyvault
 
 import android.content.Context
 import android.content.Intent
+import android.text.format.Formatter
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -362,6 +363,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                                 Text(e.title, style = MaterialTheme.typography.titleMedium)
                                 Text(e.user, style = MaterialTheme.typography.bodySmall)
                                 if (e.group.isNotBlank()) Text("📁 ${e.group}", style = MaterialTheme.typography.labelSmall)
+                                if (e.attachments.isNotEmpty()) Text("📎 ${e.attachments.size}", style = MaterialTheme.typography.labelSmall)
                                 if (e.tags.isNotEmpty()) {
                                     Text(e.tags.joinToString(" ") { "#" + it }, style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary)
@@ -377,10 +379,11 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
         }
     }
     selected?.let { e ->
-        DetailDialog(e, st.clipSec, iconBmp(e.icon), vault.history(e.id).size, { historyFor = e }, onClose = { selected = null },
+        DetailDialog(e, st.clipSec, iconBmp(e.icon), vault.history(e.id).size, { historyFor = e }, { ref -> vault.attachmentData(ref) }, onClose = { selected = null },
             onEdit = { editing = e; selected = null },
             onDelete = {
                 val icon = vault.icons[e.icon]
+                val files = e.attachments.mapNotNull { a -> vault.attachmentData(a.ref)?.let { d -> a.name to d } }
                 vault.remove(e.id)
                 selected = null
                 tick++
@@ -389,7 +392,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                         ctx.getString(R.string.snack_deleted), ctx.getString(R.string.btn_undo),
                         duration = SnackbarDuration.Long)
                     if (r == SnackbarResult.ActionPerformed) {
-                        vault.upsert(e.copy(id = "", icon = if (icon != null) e.icon else ""), icon)
+                        vault.upsert(e.copy(id = "", icon = if (icon != null) e.icon else ""), icon, files, emptySet())
                         tick++
                     }
                 }
@@ -397,7 +400,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
     }
     if (adding || editing != null) {
         EditDialog(vault, editing, group, st.clipSec, onDismiss = { adding = false; editing = null },
-            onSave = { en, ic -> vault.upsert(en, ic); adding = false; editing = null; tick++ })
+            onSave = { en, ic, ch -> vault.upsert(en, ic, ch.add, ch.remove); adding = false; editing = null; tick++ })
     }
     if (showGen) GeneratorDialog(vault, st.clipSec, null) { showGen = false }
     historyFor?.let { h ->
@@ -430,10 +433,16 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
 }
 
 @Composable
-fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHistory: () -> Unit, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHistory: () -> Unit, attachData: (Int) -> ByteArray?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val ctx = LocalContext.current
     var show by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var pendingBytes by remember { mutableStateOf<ByteArray?>(null) }
+    val attSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val data = pendingBytes
+        if (uri != null && data != null) ctx.contentResolver.openOutputStream(uri)?.use { it.write(data) }
+        pendingBytes = null
+    }
     AlertDialog(onDismissRequest = onClose, title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EntryAvatar(e.title, bmp, 40.dp)
@@ -460,6 +469,22 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHi
                     TextButton(onClick = { copySecret(ctx, e.user, clipSec) }) { Text(stringResource(R.string.btn_copy_user)) }
                     TextButton(onClick = { copySecret(ctx, e.pass, clipSec) }) { Text(stringResource(R.string.btn_copy_pass)) }
                 }
+                if (e.attachments.isNotEmpty()) {
+                    Text(stringResource(R.string.att_title), style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 8.dp))
+                    e.attachments.forEach { a ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(a.name)
+                                Text(Formatter.formatShortFileSize(ctx, a.size.toLong()), style = MaterialTheme.typography.bodySmall)
+                            }
+                            TextButton(onClick = { pendingBytes = attachData(a.ref); attSaver.launch(a.name) }) {
+                                Text(stringResource(R.string.att_save))
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.att_warn), style = MaterialTheme.typography.labelSmall)
+                }
                 if (histCount > 0) TextButton(onClick = onHistory) { Text(stringResource(R.string.btn_history)) }
                 if (e.url.startsWith("http")) {
                     TextButton(onClick = {
@@ -481,9 +506,22 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHi
         })
 }
 
+class AttachChanges(val add: List<Pair<String, ByteArray>>, val remove: Set<String>)
+
+@Composable
+fun AttachRow(name: String, size: String, onRemove: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(name)
+            Text(size, style = MaterialTheme.typography.bodySmall)
+        }
+        IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) { Text("✕", fontSize = 18.sp) }
+    }
+}
+
 @Composable
 fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int,
-               onDismiss: () -> Unit, onSave: (Entry, ByteArray?) -> Unit) {
+               onDismiss: () -> Unit, onSave: (Entry, ByteArray?, AttachChanges) -> Unit) {
     val ctx = LocalContext.current
     var title by remember { mutableStateOf(initial?.title ?: "") }
     var user by remember { mutableStateOf(initial?.user ?: "") }
@@ -501,6 +539,21 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
     var newIcon by remember { mutableStateOf<ByteArray?>(null) }
     var iconCleared by remember { mutableStateOf(false) }
     var iconErr by remember { mutableStateOf(false) }
+    var newFiles by remember { mutableStateOf<List<Pair<String, ByteArray>>>(emptyList()) }
+    var removedFiles by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var fileErr by remember { mutableStateOf(false) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val r = FileUtil.read(ctx, uri)
+            if (r != null) {
+                newFiles = newFiles + r
+                fileErr = false
+            } else {
+                fileErr = true
+            }
+        }
+    }
+    val existingFiles = (initial?.attachments ?: emptyList()).filter { it.name !in removedFiles }
     var otp by remember { mutableStateOf(initial?.otp ?: "") }
     var tagsText by remember { mutableStateOf(initial?.tags?.joinToString(", ") ?: "") }
     val otpValid = otp.isBlank() || Totp.parse(otp) != null
@@ -554,6 +607,18 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                     isError = !otpValid)
                 if (!otpValid) Text(stringResource(R.string.err_totp), color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(tagsText, { tagsText = it }, label = { Text(stringResource(R.string.f_tags)) }, singleLine = true)
+                Text(stringResource(R.string.att_title), style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp))
+                existingFiles.forEach { a ->
+                    AttachRow(a.name, Formatter.formatShortFileSize(ctx, a.size.toLong())) { removedFiles = removedFiles + a.name }
+                }
+                newFiles.forEachIndexed { i, f ->
+                    AttachRow(f.first, Formatter.formatShortFileSize(ctx, f.second.size.toLong())) {
+                        newFiles = newFiles.filterIndexed { j, _ -> j != i }
+                    }
+                }
+                if (fileErr) Text(stringResource(R.string.err_file, FileUtil.MAX_MB), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = { filePicker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.btn_add_file)) }
                 Spacer(Modifier.height(8.dp))
                 Box {
                     OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
@@ -582,7 +647,7 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                         icon = if (iconCleared) "" else (initial?.icon ?: ""),
                         otp = if (otp.isBlank()) "" else (Totp.uri(otp, title.trim()) ?: ""),
                         tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }, groupId = gid),
-                    newIcon)
+                    newIcon, AttachChanges(newFiles, removedFiles))
             }) { Text(stringResource(R.string.btn_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } })

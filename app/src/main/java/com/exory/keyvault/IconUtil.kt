@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.ByteArrayOutputStream
@@ -33,4 +34,36 @@ object IconUtil {
 
     fun decode(bytes: ByteArray): ImageBitmap? =
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+}
+
+object FileUtil {
+    const val MAX_MB = 5
+    private const val MAX = MAX_MB * 1024 * 1024
+
+    fun read(ctx: Context, uri: Uri): Pair<String, ByteArray>? {
+        try {
+            var name = "file"
+            ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val n = c.getString(0)
+                    if (!n.isNullOrBlank()) name = n
+                }
+            }
+            name = name.replace('/', '_').replace('\\', '_')
+            val input = ctx.contentResolver.openInputStream(uri) ?: return null
+            input.use { s ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = s.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > MAX) return null
+                }
+                return Pair(name, out.toByteArray())
+            }
+        } catch (e: Exception) {
+            return null
+        }
+    }
 }

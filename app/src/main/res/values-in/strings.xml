@@ -177,4 +177,9 @@
     <string name="gr_move_title">Pindahkan grup ke</string>
     <string name="gr_none">Tidak ada tujuan lain.</string>
     <string name="gr_hint">Ketuk grup untuk menambah subgrup, mengganti nama, memindahkan, atau menghapusnya. Angka menunjukkan jumlah entri langsung di grup itu.</string>
+    <string name="att_title">Lampiran</string>
+    <string name="btn_add_file">Tambah file</string>
+    <string name="att_save">Simpan ke…</string>
+    <string name="err_file">File tidak bisa dibaca, atau lebih besar dari %1$d MB.</string>
+    <string name="att_warn">Menyimpan file ke penyimpanan akan membuka enkripsinya. Simpan di tempat yang aman.</string>
 </resources>

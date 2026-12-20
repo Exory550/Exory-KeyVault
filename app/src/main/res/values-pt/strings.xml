@@ -177,4 +177,9 @@
     <string name="gr_move_title">Mover grupo para</string>
     <string name="gr_none">Nenhum outro destino.</string>
     <string name="gr_hint">Toque em um grupo para adicionar um subgrupo, renomeá-lo, movê-lo ou excluí-lo. O número indica as entradas diretas.</string>
+    <string name="att_title">Anexos</string>
+    <string name="btn_add_file">Adicionar arquivo</string>
+    <string name="att_save">Salvar em…</string>
+    <string name="err_file">Não foi possível ler o arquivo, ou ele é maior que %1$d MB.</string>
+    <string name="att_warn">Salvar um arquivo no armazenamento o descriptografa. Guarde-o em local seguro.</string>
 </resources>

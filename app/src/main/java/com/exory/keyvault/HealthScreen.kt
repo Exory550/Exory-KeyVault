@@ -148,6 +148,6 @@ fun HealthScreen(vault: Vault, st: Settings, onBack: () -> Unit) {
     }
     editing?.let { e ->
         EditDialog(vault, e, "", st.clipSec, onDismiss = { editing = null },
-            onSave = { en, ic -> vault.upsert(en, ic); editing = null; tick++ })
+            onSave = { en, ic, ch -> vault.upsert(en, ic, ch.add, ch.remove); editing = null; tick++ })
     }
 }

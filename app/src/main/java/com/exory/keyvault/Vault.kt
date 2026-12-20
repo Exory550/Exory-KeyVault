@@ -14,6 +14,8 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
+class Attachment(val name: String, val ref: Int, val size: Int)
+
 class GroupInfo(
     val id: String, val name: String, val parentId: String, val depth: Int,
     val path: String, val count: Int, val isRoot: Boolean
@@ -24,7 +26,8 @@ data class Entry(
     val url: String, val notes: String, val group: String = "",
     val fav: Boolean = false, val modified: Long = 0L, val icon: String = "",
     val otp: String = "", val tags: List<String> = emptyList(),
-    val extra: List<String> = emptyList(), val groupId: String = ""
+    val extra: List<String> = emptyList(), val groupId: String = "",
+    val attachments: List<Attachment> = emptyList()
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -33,7 +36,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     private var tk: ByteArray? = null
     private var prm: KdfParams? = null
     private var chacha = false
-    private var bins: List<ByteArray> = emptyList()
+    private var bins: MutableList<ByteArray> = ArrayList()
 
     fun exists() = file.exists()
     fun importBytes(b: ByteArray) {
@@ -369,6 +372,92 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         save()
     }
 
+    private fun attachmentsOf(e: Element): List<Attachment> {
+        val out = ArrayList<Attachment>()
+        var n = e.firstChild
+        while (n != null) {
+            if (n is Element && n.tagName == "Binary") {
+                val key = child(n, "Key")?.textContent ?: ""
+                val ref = child(n, "Value")?.getAttribute("Ref")?.toIntOrNull()
+                if (ref != null && ref >= 0 && ref < bins.size) out.add(Attachment(key, ref, maxOf(bins[ref].size - 1, 0)))
+            }
+            n = n.nextSibling
+        }
+        return out
+    }
+
+    fun attachmentData(ref: Int): ByteArray? =
+        if (doc == null || ref < 0 || ref >= bins.size) null else bins[ref].copyOfRange(1, bins[ref].size)
+
+    private fun sameData(b: ByteArray, data: ByteArray): Boolean {
+        if (b.size != data.size + 1) return false
+        var i = 0
+        while (i < data.size) {
+            if (b[i + 1] != data[i]) return false
+            i++
+        }
+        return true
+    }
+
+    private fun addBinary(data: ByteArray): Int {
+        for (i in bins.indices) if (sameData(bins[i], data)) return i
+        bins.add(byteArrayOf(1) + data)
+        return bins.size - 1
+    }
+
+    private fun uniqueName(existing: List<String>, name: String): String {
+        if (name !in existing) return name
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var i = 2
+        while ("$base ($i)$ext" in existing) i++
+        return "$base ($i)$ext"
+    }
+
+    private fun addAttach(e: Element, name: String, data: ByteArray) {
+        val finalName = uniqueName(attachmentsOf(e).map { it.name }, name)
+        val b = el("Binary")
+        b.appendChild(el("Key", finalName))
+        val v = el("Value")
+        v.setAttribute("Ref", addBinary(data).toString())
+        b.appendChild(v)
+        val before = child(e, "AutoType") ?: child(e, "History")
+        if (before != null) e.insertBefore(b, before) else e.appendChild(b)
+    }
+
+    private fun removeAttach(e: Element, name: String) {
+        var n = e.firstChild
+        while (n != null) {
+            val next = n.nextSibling
+            if (n is Element && n.tagName == "Binary" && child(n, "Key")?.textContent == name) e.removeChild(n)
+            n = next
+        }
+    }
+
+    private fun gcBinaries() {
+        val d = doc ?: return
+        val nl = d.getElementsByTagName("Binary")
+        val used = HashSet<Int>()
+        val refs = ArrayList<Element>()
+        for (i in 0 until nl.length) {
+            val b = nl.item(i) as Element
+            val v = child(b, "Value") ?: continue
+            val r = v.getAttribute("Ref").toIntOrNull() ?: continue
+            used.add(r)
+            refs.add(v)
+        }
+        if (bins.indices.all { it in used }) return
+        val keep = bins.indices.filter { it in used }
+        val map = HashMap<Int, Int>()
+        keep.forEachIndexed { newI, oldI -> map[oldI] = newI }
+        for (v in refs) {
+            val m = map[v.getAttribute("Ref").toInt()]
+            if (m != null) v.setAttribute("Ref", m.toString())
+        }
+        bins = keep.map { bins[it] }.toMutableList()
+    }
+
     private fun maxHistory(): Int {
         val t = doc!!.getElementsByTagName("HistoryMaxItems").item(0)?.textContent?.trim()
         return t?.toIntOrNull() ?: 10
@@ -405,7 +494,8 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         parseTime(child(e, "Times")?.let { child(it, "LastModificationTime")?.textContent }),
         child(e, "CustomIconUUID")?.textContent ?: "",
         otpOf(e), tagList(e), extraUrls(e),
-        (e.parentNode as? Element)?.takeIf { it.tagName == "Group" }?.let { gid(it) } ?: ""
+        (e.parentNode as? Element)?.takeIf { it.tagName == "Group" }?.let { gid(it) } ?: "",
+        attachmentsOf(e)
     )
 
     val icons: Map<String, ByteArray>
@@ -487,8 +577,11 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         return out.reversed()
     }
 
-    fun upsert(x: Entry, newIcon: ByteArray? = null) {
-        if (doc == null) return
+    fun upsert(
+        x: Entry, newIcon: ByteArray? = null,
+        addFiles: List<Pair<String, ByteArray>> = emptyList(), removeFiles: Set<String> = emptySet()
+    ): String {
+        if (doc == null) return ""
         val found = entryEls().firstOrNull { child(it, "UUID")?.textContent == x.id }
         val e: Element
         if (found == null) {
@@ -523,7 +616,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val target = groupById(x.groupId) ?: if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
         if (e.parentNode != target) target.appendChild(e)
         if (oldIcon != iconId) dropIconIfUnused(oldIcon)
+        removeFiles.forEach { removeAttach(e, it) }
+        addFiles.forEach { addAttach(e, it.first, it.second) }
         save()
+        return child(e, "UUID")?.textContent ?: ""
     }
 
     fun toggleFav(id: String) {
@@ -556,7 +652,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
 
     fun create(pw: CharArray) {
         val p = KdfParams(true, Kdbx.rand(32), 3, 65536, 2)
-        prm = p; tk = Kdbx.transform(pw, p, kdf); chacha = false; bins = emptyList()
+        prm = p; tk = Kdbx.transform(pw, p, kdf); chacha = false; bins = ArrayList()
         doc = parse(template())
         save()
     }
@@ -565,7 +661,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val o = Kdbx.open(file.readBytes(), pw, kdf) ?: return false
         val d = parse(o.xml)
         crypt(d, o.innerKey, enc = false)
-        doc = d; prm = o.prm; tk = o.transformedKey; chacha = o.chachaOuter; bins = o.binaries
+        doc = d; prm = o.prm; tk = o.transformedKey; chacha = o.chachaOuter; bins = ArrayList(o.binaries)
         return true
     }
 
@@ -575,10 +671,16 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         return MessageDigest.isEqual(Kdbx.transform(pw, p, kdf), k)
     }
 
-    fun lock() { doc = null; tk?.fill(0); tk = null }
+    fun lock() {
+        doc = null
+        tk?.fill(0)
+        tk = null
+        bins = ArrayList()
+    }
 
     fun save() {
         val d = doc ?: return
+        gcBinaries()
         val copy = parse(serialize(d))
         val innerKey = Kdbx.rand(64)
         crypt(copy, innerKey, enc = true)

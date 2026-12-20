@@ -177,4 +177,9 @@
     <string name="gr_move_title">Déplacer le groupe vers</string>
     <string name="gr_none">Aucune autre destination.</string>
     <string name="gr_hint">Touchez un groupe pour ajouter un sous-groupe, le renommer, le déplacer ou le supprimer. Le nombre indique ses entrées directes.</string>
+    <string name="att_title">Pièces jointes</string>
+    <string name="btn_add_file">Ajouter un fichier</string>
+    <string name="att_save">Enregistrer sous…</string>
+    <string name="err_file">Impossible de lire ce fichier, ou il dépasse %1$d Mo.</string>
+    <string name="att_warn">Enregistrer un fichier dans le stockage le déchiffre. Gardez-le en lieu sûr.</string>
 </resources>
