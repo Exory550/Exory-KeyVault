@@ -148,6 +148,11 @@ fun HealthScreen(vault: Vault, st: Settings, onBack: () -> Unit) {
     }
     editing?.let { e ->
         EditDialog(vault, e, "", st.clipSec, onDismiss = { editing = null },
-            onSave = { en, ic, ch -> vault.upsert(en, ic, ch.add, ch.remove); editing = null; tick++ })
+            onSave = { en, ic, ch ->
+                val sid = vault.upsert(en, ic, ch.add, ch.remove)
+                if (ch.linkPkg.isNotEmpty()) vault.linkApp(sid, ch.linkPkg)
+                editing = null
+                tick++
+            })
     }
 }

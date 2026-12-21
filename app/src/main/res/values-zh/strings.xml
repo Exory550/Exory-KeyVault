@@ -200,4 +200,8 @@
     <string name="menu_share">分享备份</string>
     <string name="btn_share">分享</string>
     <string name="view_file">文件：%1$s</string>
+    <string name="btn_pick_app">从已安装应用中选择</string>
+    <string name="app_search">搜索应用</string>
+    <string name="app_pick_title">选择应用图标</string>
+    <string name="app_link_note">所选应用也会与此条目关联，以便自动填充能找到它。</string>
 </resources>

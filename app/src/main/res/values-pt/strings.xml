@@ -200,4 +200,8 @@
     <string name="menu_share">Compartilhar backup</string>
     <string name="btn_share">Compartilhar</string>
     <string name="view_file">Arquivo: %1$s</string>
+    <string name="btn_pick_app">Escolher entre os apps instalados</string>
+    <string name="app_search">Buscar apps</string>
+    <string name="app_pick_title">Escolha um ícone de app</string>
+    <string name="app_link_note">O app escolhido também é vinculado a esta entrada, para o preenchimento automático encontrá-la.</string>
 </resources>

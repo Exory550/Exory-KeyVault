@@ -200,4 +200,8 @@
     <string name="menu_share">Compartir copia</string>
     <string name="btn_share">Compartir</string>
     <string name="view_file">Archivo: %1$s</string>
+    <string name="btn_pick_app">Elegir de las apps instaladas</string>
+    <string name="app_search">Buscar apps</string>
+    <string name="app_pick_title">Elige un icono de app</string>
+    <string name="app_link_note">La app elegida también se vincula a esta entrada para que Autocompletar la encuentre.</string>
 </resources>

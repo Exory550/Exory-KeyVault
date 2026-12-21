@@ -200,4 +200,8 @@
     <string name="menu_share">Partager la sauvegarde</string>
     <string name="btn_share">Partager</string>
     <string name="view_file">Fichier : %1$s</string>
+    <string name="btn_pick_app">Choisir parmi les apps installées</string>
+    <string name="app_search">Rechercher des apps</string>
+    <string name="app_pick_title">Choisissez une icône d\'app</string>
+    <string name="app_link_note">L\'app choisie est aussi liée à cette entrée, afin que le remplissage automatique la retrouve.</string>
 </resources>

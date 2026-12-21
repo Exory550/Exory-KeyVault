@@ -200,4 +200,8 @@
     <string name="menu_share">Share backup</string>
     <string name="btn_share">Share</string>
     <string name="view_file">File: %1$s</string>
+    <string name="btn_pick_app">Choose from installed apps</string>
+    <string name="app_search">Search apps</string>
+    <string name="app_pick_title">Choose an app icon</string>
+    <string name="app_link_note">The chosen app is also linked to this entry, so Autofill can find it.</string>
 </resources>

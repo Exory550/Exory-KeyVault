@@ -401,7 +401,13 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
     }
     if (adding || editing != null) {
         EditDialog(vault, editing, group, st.clipSec, onDismiss = { adding = false; editing = null },
-            onSave = { en, ic, ch -> vault.upsert(en, ic, ch.add, ch.remove); adding = false; editing = null; tick++ })
+            onSave = { en, ic, ch ->
+                val sid = vault.upsert(en, ic, ch.add, ch.remove)
+                if (ch.linkPkg.isNotEmpty()) vault.linkApp(sid, ch.linkPkg)
+                adding = false
+                editing = null
+                tick++
+            })
     }
     if (showGen) GeneratorDialog(vault, st.clipSec, null) { showGen = false }
     historyFor?.let { h ->
@@ -507,7 +513,7 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHi
         })
 }
 
-class AttachChanges(val add: List<Pair<String, ByteArray>>, val remove: Set<String>)
+class AttachChanges(val add: List<Pair<String, ByteArray>>, val remove: Set<String>, val linkPkg: String = "")
 
 @Composable
 fun AttachRow(name: String, size: String, onRemove: () -> Unit) {
@@ -540,6 +546,8 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
     var newIcon by remember { mutableStateOf<ByteArray?>(null) }
     var iconCleared by remember { mutableStateOf(false) }
     var iconErr by remember { mutableStateOf(false) }
+    var showApps by remember { mutableStateOf(false) }
+    var linkPkg by remember { mutableStateOf("") }
     var newFiles by remember { mutableStateOf<List<Pair<String, ByteArray>>>(emptyList()) }
     var removedFiles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var fileErr by remember { mutableStateOf(false) }
@@ -586,6 +594,9 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                     Column {
                         TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
                             Text(stringResource(R.string.btn_pick_icon))
+                        }
+                        TextButton(onClick = { showApps = true }) {
+                            Text(stringResource(R.string.btn_pick_app))
                         }
                         if (preview != null) {
                             TextButton(onClick = { newIcon = null; iconCleared = true }) {
@@ -648,11 +659,23 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                         icon = if (iconCleared) "" else (initial?.icon ?: ""),
                         otp = if (otp.isBlank()) "" else (Totp.uri(otp, title.trim()) ?: ""),
                         tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }, groupId = gid),
-                    newIcon, AttachChanges(newFiles, removedFiles))
+                    newIcon, AttachChanges(newFiles, removedFiles, linkPkg))
             }) { Text(stringResource(R.string.btn_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } })
     if (showGen) GeneratorDialog(vault, clipSec, { pass = it }) { showGen = false }
+    if (showApps) {
+        AppIconPickerDialog(
+            onPick = { data, label, pkg ->
+                newIcon = data
+                iconCleared = false
+                iconErr = false
+                linkPkg = pkg
+                if (title.isBlank()) title = label
+                showApps = false
+            },
+            onClose = { showApps = false })
+    }
 }
 
 @Composable
@@ -788,6 +811,40 @@ fun HistoryDialog(items: List<Entry>, clipSec: Int, onUse: (Entry) -> Unit, onCl
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
+}
+
+@Composable
+fun AppIconPickerDialog(onPick: (ByteArray, String, String) -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val apps = remember { AppIcons.list(ctx) }
+    var q by remember { mutableStateOf("") }
+    val shown = remember(q) { apps.filter { q.isBlank() || it.label.contains(q, true) || it.pkg.contains(q, true) } }
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.app_pick_title)) },
+        text = {
+            Column {
+                OutlinedTextField(q, { q = it }, label = { Text(stringResource(R.string.app_search)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.app_link_note), style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(vertical = 4.dp))
+                LazyColumn(Modifier.height(320.dp)) {
+                    items(shown, key = { it.pkg }) { a ->
+                        val bmp = remember(a.pkg) { AppIcons.png(ctx, a.pkg, 72)?.let { IconUtil.decode(it) } }
+                        Row(Modifier.fillMaxWidth().clickable {
+                            val data = AppIcons.png(ctx, a.pkg)
+                            if (data != null) onPick(data, a.label, a.pkg)
+                        }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            EntryAvatar(a.label, bmp, 40.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(a.label)
+                                Text(a.pkg, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_cancel)) } })
 }
 
 fun errText(ctx: Context, e: Exception): String {

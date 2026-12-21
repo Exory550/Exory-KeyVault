@@ -200,4 +200,8 @@
     <string name="menu_share">Sicherung teilen</string>
     <string name="btn_share">Teilen</string>
     <string name="view_file">Datei: %1$s</string>
+    <string name="btn_pick_app">Aus installierten Apps wählen</string>
+    <string name="app_search">Apps suchen</string>
+    <string name="app_pick_title">App-Symbol wählen</string>
+    <string name="app_link_note">Die gewählte App wird zusätzlich mit diesem Eintrag verknüpft, damit Autofill ihn findet.</string>
 </resources>

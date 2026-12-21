@@ -200,4 +200,8 @@
     <string name="menu_share">مشاركة نسخة احتياطية</string>
     <string name="btn_share">مشاركة</string>
     <string name="view_file">الملف: ⁨%1$s⁩</string>
+    <string name="btn_pick_app">اختيار من التطبيقات المثبّتة</string>
+    <string name="app_search">ابحث في التطبيقات</string>
+    <string name="app_pick_title">اختر أيقونة تطبيق</string>
+    <string name="app_link_note">يُربط التطبيق المختار أيضًا بهذا الإدخال ليتمكّن الملء التلقائي من إيجاده.</string>
 </resources>

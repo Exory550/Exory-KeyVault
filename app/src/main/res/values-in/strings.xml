@@ -200,4 +200,8 @@
     <string name="menu_share">Bagikan cadangan</string>
     <string name="btn_share">Bagikan</string>
     <string name="view_file">File: %1$s</string>
+    <string name="btn_pick_app">Pilih dari aplikasi terpasang</string>
+    <string name="app_search">Cari aplikasi</string>
+    <string name="app_pick_title">Pilih ikon aplikasi</string>
+    <string name="app_link_note">Aplikasi yang dipilih juga ditautkan ke entri ini, supaya Autofill bisa menemukannya.</string>
 </resources>
