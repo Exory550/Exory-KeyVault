@@ -88,7 +88,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         return true
     }
     fun importBytes(b: ByteArray) {
-        if (file.exists()) file.copyTo(File(file.path + ".import-bak"), overwrite = true)
+        if (file.exists()) {
+            copyBackup()
+            file.copyTo(File(file.path + ".import-bak"), overwrite = true)
+        }
         file.writeBytes(b)
     }
     fun exportBytes(): ByteArray = file.readBytes()

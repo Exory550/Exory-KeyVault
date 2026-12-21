@@ -34,6 +34,8 @@ object Kdbx {
     private val ARGON2ID = hex("9E298B1956DB4773B23DFC3EC6F0A1E6")
     private val rnd = SecureRandom()
 
+    fun looksLikeKdbx(raw: ByteArray): Boolean = raw.size >= 12 && raw.copyOfRange(0, 8).contentEquals(SIG)
+
     fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
     fun rand(n: Int) = ByteArray(n).also { rnd.nextBytes(it) }
     private fun sha256(vararg b: ByteArray) = MessageDigest.getInstance("SHA-256").also { m -> b.forEach { m.update(it) } }.digest()

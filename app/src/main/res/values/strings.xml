@@ -199,4 +199,5 @@
     <string name="share_title">Send backup via…</string>
     <string name="menu_share">Share backup</string>
     <string name="btn_share">Share</string>
+    <string name="view_file">File: %1$s</string>
 </resources>

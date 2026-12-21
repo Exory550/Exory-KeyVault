@@ -199,4 +199,5 @@
     <string name="share_title">通过以下方式发送备份…</string>
     <string name="menu_share">分享备份</string>
     <string name="btn_share">分享</string>
+    <string name="view_file">文件：%1$s</string>
 </resources>

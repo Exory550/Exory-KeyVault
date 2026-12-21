@@ -199,4 +199,5 @@
     <string name="share_title">Sicherung senden über…</string>
     <string name="menu_share">Sicherung teilen</string>
     <string name="btn_share">Teilen</string>
+    <string name="view_file">Datei: %1$s</string>
 </resources>

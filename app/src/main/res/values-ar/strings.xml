@@ -199,4 +199,5 @@
     <string name="share_title">إرسال النسخة عبر…</string>
     <string name="menu_share">مشاركة نسخة احتياطية</string>
     <string name="btn_share">مشاركة</string>
+    <string name="view_file">الملف: ⁨%1$s⁩</string>
 </resources>

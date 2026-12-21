@@ -199,4 +199,5 @@
     <string name="share_title">Envoyer la sauvegarde via…</string>
     <string name="menu_share">Partager la sauvegarde</string>
     <string name="btn_share">Partager</string>
+    <string name="view_file">Fichier : %1$s</string>
 </resources>

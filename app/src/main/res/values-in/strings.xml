@@ -199,4 +199,5 @@
     <string name="share_title">Kirim cadangan lewat…</string>
     <string name="menu_share">Bagikan cadangan</string>
     <string name="btn_share">Bagikan</string>
+    <string name="view_file">File: %1$s</string>
 </resources>

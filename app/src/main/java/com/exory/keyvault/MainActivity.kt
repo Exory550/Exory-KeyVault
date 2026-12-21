@@ -20,6 +20,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -42,6 +46,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var settings: Settings
     private val unlocked = mutableStateOf(false)
     private var stoppedAt = 0L
+    private val pendingView = mutableStateOf<Pair<String, ByteArray>?>(null)
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (settings.screenOff) lockNow()
@@ -55,6 +60,38 @@ class MainActivity : FragmentActivity() {
     private fun applySecure() {
         if (settings.secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private fun handleView(i: Intent?) {
+        if (i == null || i.action != Intent.ACTION_VIEW) return
+        val uri = i.data ?: return
+        setIntent(Intent())
+        Thread {
+            val name = FileUtil.name(this, uri)
+            val bytes = FileUtil.readBytes(this, uri, 50_000_000)
+            runOnUiThread {
+                if (bytes != null && Kdbx.looksLikeKdbx(bytes)) {
+                    pendingView.value = Pair(name, bytes)
+                } else {
+                    val msg = if (bytes == null) R.string.err_import else R.string.err_notkdbx
+                    Toast.makeText(this, getString(msg), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun importViewed(bytes: ByteArray) {
+        pendingView.value = null
+        vault.importBytes(bytes)
+        settings.changeBio("")
+        Bio.remove()
+        settings.clearFails()
+        lockNow()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleView(intent)
     }
 
     private fun lockNow() {
@@ -73,10 +110,14 @@ class MainActivity : FragmentActivity() {
         Core.cancelScheduledLock()
         applySecure()
         ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (savedInstanceState == null) handleView(intent)
         setContent {
             AppTheme(settings) {
                 Surface(Modifier.fillMaxSize()) {
                     App(vault, unlocked, settings, { applySecure() }, { lockNow() })
+                    pendingView.value?.let { pv ->
+                        ImportViewDialog(pv.first, onReplace = { importViewed(pv.second) }, onCancel = { pendingView.value = null })
+                    }
                 }
             }
         }
@@ -151,4 +192,17 @@ fun App(vault: Vault, unlocked: MutableState<Boolean>, st: Settings,
             ListScreen(vault, st, { screen = "settings" }, { screen = "health" }, { screen = "groups" }, onLock)
         }
     }
+}
+
+@Composable
+fun ImportViewDialog(name: String, onReplace: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(onDismissRequest = onCancel, title = { Text(stringResource(R.string.import_title)) },
+        text = {
+            androidx.compose.foundation.layout.Column {
+                Text(stringResource(R.string.view_file, name), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.import_msg))
+            }
+        },
+        confirmButton = { TextButton(onClick = onReplace) { Text(stringResource(R.string.btn_replace)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.btn_cancel)) } })
 }

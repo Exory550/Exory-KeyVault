@@ -199,4 +199,5 @@
     <string name="share_title">Enviar backup via…</string>
     <string name="menu_share">Compartilhar backup</string>
     <string name="btn_share">Compartilhar</string>
+    <string name="view_file">Arquivo: %1$s</string>
 </resources>

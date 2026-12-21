@@ -38,18 +38,22 @@ object IconUtil {
 
 object FileUtil {
     const val MAX_MB = 5
-    private const val MAX = MAX_MB * 1024 * 1024
 
-    fun read(ctx: Context, uri: Uri): Pair<String, ByteArray>? {
+    fun name(ctx: Context, uri: Uri): String {
+        var name = "file"
         try {
-            var name = "file"
             ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
                     val n = c.getString(0)
                     if (!n.isNullOrBlank()) name = n
                 }
             }
-            name = name.replace('/', '_').replace('\\', '_')
+        } catch (_: Exception) {}
+        return name.replace('/', '_').replace('\\', '_')
+    }
+
+    fun readBytes(ctx: Context, uri: Uri, max: Int): ByteArray? {
+        try {
             val input = ctx.contentResolver.openInputStream(uri) ?: return null
             input.use { s ->
                 val out = ByteArrayOutputStream()
@@ -58,12 +62,17 @@ object FileUtil {
                     val n = s.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
-                    if (out.size() > MAX) return null
+                    if (out.size() > max) return null
                 }
-                return Pair(name, out.toByteArray())
+                return out.toByteArray()
             }
         } catch (e: Exception) {
             return null
         }
+    }
+
+    fun read(ctx: Context, uri: Uri): Pair<String, ByteArray>? {
+        val data = readBytes(ctx, uri, MAX_MB * 1024 * 1024) ?: return null
+        return Pair(name(ctx, uri), data)
     }
 }
