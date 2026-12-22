@@ -192,7 +192,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onLo
     }
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.menu_settings)) },
-            navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", fontSize = 28.sp) } })
+            navigationIcon = { IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) { Glyph(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", stringResource(R.string.cd_back), 28.sp) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Section(stringResource(R.string.sec_appearance))
@@ -265,7 +265,7 @@ fun SettingsScreen(vault: Vault, st: Settings, onSecureChanged: () -> Unit, onLo
             Text(stringResource(R.string.db_location))
 
             Section(stringResource(R.string.sec_about))
-            Text("Exory KeyVault 2.1")
+            Text("Exory KeyVault " + appVersion(ctx))
             Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.about_wordlist), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(32.dp))

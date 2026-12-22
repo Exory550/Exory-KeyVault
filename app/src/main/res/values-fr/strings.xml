@@ -204,4 +204,11 @@
     <string name="app_search">Rechercher des apps</string>
     <string name="app_pick_title">Choisissez une icône d\'app</string>
     <string name="app_link_note">L\'app choisie est aussi liée à cette entrée, afin que le remplissage automatique la retrouve.</string>
+    <string name="cd_menu">Plus d\'options</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_add">Ajouter</string>
+    <string name="cd_fav">Favori</string>
+    <string name="cd_clear">Effacer</string>
+    <string name="cd_remove">Retirer</string>
+    <string name="cd_show_pw">Afficher ou masquer le mot de passe</string>
 </resources>

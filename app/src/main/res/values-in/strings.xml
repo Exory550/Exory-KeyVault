@@ -204,4 +204,11 @@
     <string name="app_search">Cari aplikasi</string>
     <string name="app_pick_title">Pilih ikon aplikasi</string>
     <string name="app_link_note">Aplikasi yang dipilih juga ditautkan ke entri ini, supaya Autofill bisa menemukannya.</string>
+    <string name="cd_menu">Opsi lainnya</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_add">Tambah</string>
+    <string name="cd_fav">Favorit</string>
+    <string name="cd_clear">Hapus teks</string>
+    <string name="cd_remove">Buang</string>
+    <string name="cd_show_pw">Tampilkan atau sembunyikan password</string>
 </resources>

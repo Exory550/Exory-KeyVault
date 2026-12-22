@@ -68,7 +68,7 @@ fun HealthScreen(vault: Vault, st: Settings, onBack: () -> Unit) {
         TopAppBar(title = { Text(stringResource(R.string.hc_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
-                    Text(if (rtl) "→" else "←", fontSize = 28.sp)
+                    Glyph(if (rtl) "→" else "←", stringResource(R.string.cd_back), 28.sp)
                 }
             })
     }) { pad ->

@@ -71,7 +71,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
@@ -103,6 +106,11 @@ fun StrengthBar(p: String, bitsOverride: Double? = null) {
         }
         Text(stringResource(R.string.strength_label, label), style = MaterialTheme.typography.labelSmall)
     }
+}
+
+@Composable
+fun Glyph(g: String, desc: String, size: TextUnit) {
+    Text(g, fontSize = size, modifier = Modifier.clearAndSetSemantics { contentDescription = desc })
 }
 
 @Composable
@@ -316,7 +324,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
         topBar = {
             TopAppBar(title = { Text("Exory KeyVault") }, actions = {
                 Box {
-                    IconButton(onClick = { menu = true }, modifier = Modifier.size(56.dp)) { Text("⋮", fontSize = 32.sp) }
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(56.dp)) { Glyph("⋮", stringResource(R.string.cd_menu), 32.sp) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_generator)) }, onClick = { menu = false; showGen = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_settings)) }, onClick = { menu = false; onSettings() })
@@ -331,13 +339,13 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
             })
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { adding = true }, modifier = Modifier.size(72.dp)) { Text("+", fontSize = 36.sp) }
+            FloatingActionButton(onClick = { adding = true }, modifier = Modifier.size(72.dp)) { Glyph("+", stringResource(R.string.cd_add), 36.sp) }
         }
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp)) {
             OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search_hint)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("✕") } })
+                trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Glyph("✕", stringResource(R.string.cd_clear), 14.sp) } })
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav && tag.isEmpty()) { group = ""; onlyFav = false; tag = "" } }
@@ -371,7 +379,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                                 }
                             }
                             IconButton(onClick = { vault.toggleFav(e.id); tick++ }, modifier = Modifier.size(48.dp)) {
-                                Text(if (e.fav) "★" else "☆", fontSize = 28.sp)
+                                Glyph(if (e.fav) "★" else "☆", stringResource(R.string.cd_fav), 28.sp)
                             }
                         }
                     }
@@ -522,7 +530,7 @@ fun AttachRow(name: String, size: String, onRemove: () -> Unit) {
             Text(name)
             Text(size, style = MaterialTheme.typography.bodySmall)
         }
-        IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) { Text("✕", fontSize = 18.sp) }
+        IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) { Glyph("✕", stringResource(R.string.cd_remove), 18.sp) }
     }
 }
 
@@ -610,7 +618,7 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                 OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.f_user)) }, singleLine = true)
                 OutlinedTextField(pass, { pass = it }, label = { Text(stringResource(R.string.f_password)) }, singleLine = true,
                     visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = { TextButton(onClick = { showPw = !showPw }) { Text(if (showPw) "🙈" else "👁") } })
+                    trailingIcon = { TextButton(onClick = { showPw = !showPw }) { Glyph(if (showPw) "🙈" else "👁", stringResource(R.string.cd_show_pw), 16.sp) } })
                 StrengthBar(pass)
                 TextButton(onClick = { showGen = true }) { Text(stringResource(R.string.btn_generate)) }
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true)

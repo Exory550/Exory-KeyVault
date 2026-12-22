@@ -7,6 +7,12 @@ import android.os.Looper
 import java.io.File
 import java.util.Locale
 
+fun appVersion(ctx: Context): String = try {
+    ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+} catch (e: Exception) {
+    ""
+}
+
 object Core {
     private var v: Vault? = null
     private var s: Settings? = null

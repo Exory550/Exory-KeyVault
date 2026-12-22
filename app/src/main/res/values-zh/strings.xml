@@ -204,4 +204,11 @@
     <string name="app_search">搜索应用</string>
     <string name="app_pick_title">选择应用图标</string>
     <string name="app_link_note">所选应用也会与此条目关联，以便自动填充能找到它。</string>
+    <string name="cd_menu">更多选项</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_add">添加</string>
+    <string name="cd_fav">收藏</string>
+    <string name="cd_clear">清除</string>
+    <string name="cd_remove">移除</string>
+    <string name="cd_show_pw">显示或隐藏密码</string>
 </resources>

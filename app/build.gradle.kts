@@ -12,8 +12,8 @@ android {
         applicationId = "com.exory.keyvault"
         minSdk = 26
         targetSdk = 34
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.3"
+        versionCode = (System.getenv("VERSION_CODE") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = (project.findProperty("appVersion") as String?) ?: "1.0.0-beta.1"
     }
     signingConfigs {
         if (hasKs) {
@@ -28,7 +28,9 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = !project.hasProperty("noMinify")
+            isShrinkResources = !project.hasProperty("noMinify")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (hasKs) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
         }
     }

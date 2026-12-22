@@ -83,12 +83,12 @@ fun GroupsScreen(vault: Vault, onBack: () -> Unit) {
         TopAppBar(title = { Text(stringResource(R.string.gr_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
-                    Text(if (rtl) "→" else "←", fontSize = 28.sp)
+                    Glyph(if (rtl) "→" else "←", stringResource(R.string.cd_back), 28.sp)
                 }
             },
             actions = {
                 IconButton(onClick = { addUnder = tree.firstOrNull() }, modifier = Modifier.size(56.dp)) {
-                    Text("+", fontSize = 32.sp)
+                    Glyph("+", stringResource(R.string.cd_add), 32.sp)
                 }
             })
     }) { pad ->

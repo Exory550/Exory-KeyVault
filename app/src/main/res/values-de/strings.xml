@@ -204,4 +204,11 @@
     <string name="app_search">Apps suchen</string>
     <string name="app_pick_title">App-Symbol wählen</string>
     <string name="app_link_note">Die gewählte App wird zusätzlich mit diesem Eintrag verknüpft, damit Autofill ihn findet.</string>
+    <string name="cd_menu">Weitere Optionen</string>
+    <string name="cd_back">Zurück</string>
+    <string name="cd_add">Hinzufügen</string>
+    <string name="cd_fav">Favorit</string>
+    <string name="cd_clear">Löschen</string>
+    <string name="cd_remove">Entfernen</string>
+    <string name="cd_show_pw">Passwort ein- oder ausblenden</string>
 </resources>

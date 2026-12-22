@@ -204,4 +204,11 @@
     <string name="app_search">Search apps</string>
     <string name="app_pick_title">Choose an app icon</string>
     <string name="app_link_note">The chosen app is also linked to this entry, so Autofill can find it.</string>
+    <string name="cd_menu">More options</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_add">Add</string>
+    <string name="cd_fav">Favorite</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_remove">Remove</string>
+    <string name="cd_show_pw">Show or hide password</string>
 </resources>

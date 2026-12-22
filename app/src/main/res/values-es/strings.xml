@@ -204,4 +204,11 @@
     <string name="app_search">Buscar apps</string>
     <string name="app_pick_title">Elige un icono de app</string>
     <string name="app_link_note">La app elegida también se vincula a esta entrada para que Autocompletar la encuentre.</string>
+    <string name="cd_menu">Más opciones</string>
+    <string name="cd_back">Atrás</string>
+    <string name="cd_add">Añadir</string>
+    <string name="cd_fav">Favorito</string>
+    <string name="cd_clear">Borrar</string>
+    <string name="cd_remove">Quitar</string>
+    <string name="cd_show_pw">Mostrar u ocultar contraseña</string>
 </resources>
