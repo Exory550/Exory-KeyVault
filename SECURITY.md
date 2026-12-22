@@ -1,23 +1,23 @@
-# Kebijakan Keamanan
+# Security Policy
 
-## Versi yang didukung
+## Supported versions
 
-Hanya rilis terbaru yang mendapat perbaikan keamanan.
+Only the latest release receives security fixes.
 
-## Melaporkan celah keamanan
+## Reporting a vulnerability
 
-Jangan membuka issue publik untuk celah keamanan. Gunakan fitur **Report a vulnerability** di tab **Security** repositori ini (pelaporan privat GitHub).
+Please do not open a public issue for security problems. Use **Report a vulnerability** in the **Security** tab of this repository (GitHub private vulnerability reporting).
 
-Sertakan:
+Include:
 
-- versi aplikasi (Pengaturan, bagian Tentang) dan versi Android
-- langkah untuk mereproduksi dan dampaknya
-- jangan melampirkan vault asli, master password, atau data pribadi
+- the app version (Settings, About section) and your Android version
+- steps to reproduce and the impact you observed
+- no real vaults, master passwords, or personal data
 
-Laporan ditangani dengan upaya terbaik oleh pengembang tunggal, tanpa jaminan waktu. Pelapor akan dikreditkan di catatan rilis jika bersedia.
+Reports are handled on a best-effort basis by a single maintainer, with no guaranteed response time. Reporters are credited in the release notes if they wish.
 
-## Cakupan
+## Scope
 
-Di dalam cakupan: pembukaan vault tanpa master password, kebocoran data lewat clipboard, Autofill, penyedia konten, atau intent, serta kelemahan pada penanganan format KDBX.
+In scope: opening a vault without the master password, leaks of secrets through the clipboard, Autofill, the content provider, or intents, and flaws in KDBX handling.
 
-Di luar cakupan: perangkat yang sudah terinfeksi atau di-root, serangan yang butuh akses fisik dan vault terbuka, serta batasan yang sudah tercantum di bagian "Batasan" pada README.
+Out of scope: compromised or rooted devices, attacks that need physical access to an unlocked vault, and the limitations already listed under "Known limitations" in the README.
