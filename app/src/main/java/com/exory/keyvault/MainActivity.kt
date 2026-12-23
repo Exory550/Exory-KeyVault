@@ -1,10 +1,12 @@
 package com.exory.keyvault
 
+import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
@@ -32,13 +34,16 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 
 class MainActivity : FragmentActivity() {
@@ -141,6 +146,15 @@ class MainActivity : FragmentActivity() {
     }
 }
 
+private fun findActivity(c: Context): Activity? {
+    var cur: Context? = c
+    while (cur is ContextWrapper) {
+        if (cur is Activity) return cur
+        cur = cur.baseContext
+    }
+    return null
+}
+
 @Composable
 fun AppTheme(st: Settings, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
@@ -153,6 +167,15 @@ fun AppTheme(st: Settings, content: @Composable () -> Unit) {
         if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
     } else {
         if (dark) darkColorScheme() else lightColorScheme()
+    }
+    val view = LocalView.current
+    SideEffect {
+        val w = findActivity(view.context)?.window
+        if (w != null) {
+            val ctl = WindowCompat.getInsetsController(w, view)
+            ctl.isAppearanceLightStatusBars = !dark
+            ctl.isAppearanceLightNavigationBars = !dark
+        }
     }
     MaterialTheme(colorScheme = scheme, content = content)
 }

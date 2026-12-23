@@ -4,6 +4,21 @@ An **offline Android password manager** built on the **KDBX 4** database format,
 
 > **Status: beta.** The app has not had an independent security audit. Always keep an exported `.kdbx` backup outside your phone.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-lock.png" width="190" alt="Unlock screen">
+  <img src="docs/screenshots/02-list-menu.png" width="190" alt="Entry list and menu">
+  <img src="docs/screenshots/03-new-entry.png" width="190" alt="New entry form">
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-generator.png" width="190" alt="Password generator">
+  <img src="docs/screenshots/05-entry-detail.png" width="190" alt="Entry details with attachments">
+  <img src="docs/screenshots/06-settings-backups.png" width="190" alt="Settings: backups and autofill">
+</p>
+
+All screenshots use dummy data.
+
 ## Features
 
 - Entries with username, password, URL, notes, image icon (from your gallery or an installed app), tags, favorites, file attachments, and TOTP (2FA) codes

@@ -1,23 +1,23 @@
 ---
-name: Laporan bug
-about: Laporkan masalah pada aplikasi
+name: Bug report
+about: Report a problem with the app
 labels: bug
 ---
 
-**Versi aplikasi** (Pengaturan, bagian Tentang):
+**App version** (Settings, About section):
 
-**Perangkat dan versi Android:**
+**Device and Android version:**
 
-**Langkah untuk mereproduksi:**
+**Steps to reproduce:**
 
 1.
 2.
 3.
 
-**Yang diharapkan:**
+**Expected behavior:**
 
-**Yang terjadi:**
+**What happened instead:**
 
-**Screenshot atau log** (opsional):
+**Screenshots or logs** (optional):
 
-Jangan menempelkan master password, isi vault, atau data pribadi. Untuk celah keamanan, jangan pakai issue publik: lihat SECURITY.md.
+Do not paste your master password, vault contents, or personal data. For security vulnerabilities, do not use a public issue: see SECURITY.md.
