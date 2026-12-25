@@ -557,12 +557,13 @@ fun AttachRow(name: String, size: String, onRemove: () -> Unit) {
 
 @Composable
 fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int,
-               onDismiss: () -> Unit, onSave: (Entry, ByteArray?, AttachChanges) -> Unit) {
+               onDismiss: () -> Unit, onSave: (Entry, ByteArray?, AttachChanges) -> Unit,
+               prefill: Entry? = null) {
     val ctx = LocalContext.current
-    var title by remember { mutableStateOf(initial?.title ?: "") }
+    var title by remember { mutableStateOf((initial ?: prefill)?.title ?: "") }
     var user by remember { mutableStateOf(initial?.user ?: "") }
     var pass by remember { mutableStateOf(initial?.pass ?: "") }
-    var url by remember { mutableStateOf(initial?.url ?: "") }
+    var url by remember { mutableStateOf((initial ?: prefill)?.url ?: "") }
     var notes by remember { mutableStateOf(initial?.notes ?: "") }
     val tree = remember { vault.groupTree }
     val rootId = tree.firstOrNull()?.id ?: ""

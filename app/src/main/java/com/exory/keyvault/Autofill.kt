@@ -1,9 +1,12 @@
 package com.exory.keyvault
 
 import android.app.PendingIntent
+import android.graphics.BlendMode
 import android.app.assist.AssistStructure
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -12,6 +15,7 @@ import android.service.autofill.Dataset
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
+import android.service.autofill.InlinePresentation
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.text.InputType
@@ -22,6 +26,8 @@ import android.view.autofill.AutofillManager
 import android.view.autofill.AutofillValue
 import android.widget.RemoteViews
 import androidx.activity.enableEdgeToEdge
+import androidx.autofill.inline.UiVersions
+import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +39,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.setContent
@@ -130,18 +138,47 @@ class KeyVaultAutofillService : AutofillService() {
         f.pass?.let { intent.putExtra("pid", it) }
         val flags = PendingIntent.FLAG_CANCEL_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         val sender = PendingIntent.getActivity(this, counter++, intent, flags).intentSender
-        val rv = RemoteViews(packageName, R.layout.autofill_item)
-        rv.setTextViewText(R.id.autofill_text, "Exory KeyVault")
-        val ds = Dataset.Builder(rv)
+        val target = intent.getStringExtra("dom").orEmpty().ifEmpty { appLabel(this, f.pkg) }
+        val ds = Dataset.Builder(suggestion(this, "Exory KeyVault", target))
         f.user?.let { ds.setValue(it, null) }
         f.pass?.let { ds.setValue(it, null) }
         ds.setAuthentication(sender)
+        if (Build.VERSION.SDK_INT >= 30) inline(request, target)?.let { ds.setInlinePresentation(it) }
         callback.onSuccess(FillResponse.Builder().addDataset(ds.build()).build())
+    }
+
+    /** Suggestion shown in the keyboard's suggestion strip (Android 11+, if the keyboard supports it). */
+    @SuppressLint("RestrictedApi", "NewApi")
+    private fun inline(request: FillRequest, subtitle: String): InlinePresentation? {
+        val req = request.inlineSuggestionsRequest ?: return null
+        val spec = req.inlinePresentationSpecs.firstOrNull() ?: return null
+        if (req.maxSuggestionCount < 1) return null
+        if (!UiVersions.getVersions(spec.style).contains(UiVersions.INLINE_UI_VERSION_1)) return null
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val content = InlineSuggestionUi.newContentBuilder(open)
+            .setTitle("Exory KeyVault")
+            .setStartIcon(Icon.createWithResource(this, R.drawable.ic_af).setTintBlendMode(BlendMode.DST))
+        if (subtitle.isNotEmpty()) content.setSubtitle(subtitle)
+        return InlinePresentation(content.build().slice, spec, false)
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
         callback.onSuccess()
     }
+}
+
+private fun suggestion(ctx: Context, title: String, subtitle: String): RemoteViews {
+    val rv = RemoteViews(ctx.packageName, R.layout.autofill_item)
+    rv.setTextViewText(R.id.autofill_text, title)
+    rv.setTextViewText(R.id.autofill_sub, subtitle)
+    rv.setViewVisibility(R.id.autofill_sub, if (subtitle.isEmpty()) View.GONE else View.VISIBLE)
+    return rv
+}
+
+private fun appLabel(ctx: Context, pkg: String): String = try {
+    ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString()
+} catch (e: Exception) {
+    ""
 }
 
 class AutofillAuthActivity : FragmentActivity() {
@@ -159,30 +196,44 @@ class AutofillAuthActivity : FragmentActivity() {
         val dom = intent.getStringExtra("dom") ?: ""
         val uid = IntentCompat.getParcelableExtra(intent, "uid", AutofillId::class.java)
         val pid = IntentCompat.getParcelableExtra(intent, "pid", AutofillId::class.java)
-        val wasOpen = vault.isOpen
         Core.cancelScheduledLock()
         setContent {
             AppTheme(st) {
                 Surface(Modifier.fillMaxSize()) {
                     AutofillAuthScreen(vault, st, pkg, dom,
-                        onPick = { e, manual -> deliver(vault, st, e, manual, pkg, dom, uid, pid, wasOpen) },
+                        onPick = { e, manual -> deliver(vault, e, manual, pkg, dom, uid, pid) },
                         onCancel = { setResult(RESULT_CANCELED); finish() })
                 }
             }
         }
     }
 
-    private fun deliver(vault: Vault, st: Settings, e: Entry, manual: Boolean, pkg: String, dom: String,
-                        uid: AutofillId?, pid: AutofillId?, wasOpen: Boolean) {
+    private var stopped = false
+
+    override fun onStart() {
+        super.onStart()
+        Core.cancelScheduledLock()
+        // The vault was locked while we were away: start again from the unlock screen.
+        if (stopped && !Core.vault(this).isOpen) recreate()
+        stopped = false
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopped = true
+        val delay = Core.settings(this).lockDelay
+        // While still open (e.g. choosing an icon or a file) allow a short grace period.
+        Core.scheduleLock(if (isFinishing) delay else maxOf(delay, 60))
+    }
+
+    private fun deliver(vault: Vault, e: Entry, manual: Boolean, pkg: String, dom: String,
+                        uid: AutofillId?, pid: AutofillId?) {
         if (manual && dom.isEmpty() && pkg.isNotEmpty()) vault.linkApp(e.id, pkg)
-        val rv = RemoteViews(packageName, R.layout.autofill_item)
-        rv.setTextViewText(R.id.autofill_text, e.title)
-        val b = Dataset.Builder(rv)
+        val b = Dataset.Builder(suggestion(this, e.title, e.user))
         if (uid != null) b.setValue(uid, AutofillValue.forText(e.user))
         if (pid != null) b.setValue(pid, AutofillValue.forText(e.pass))
         val out = Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, b.build())
         setResult(RESULT_OK, out)
-        if (!wasOpen) Core.scheduleLock(st.lockDelay)
         finish()
     }
 }
@@ -194,6 +245,8 @@ fun AutofillAuthScreen(vault: Vault, st: Settings, pkg: String, dom: String,
     if (!open) {
         LockScreen(vault, st) { open = true }
     } else {
+        var adding by remember { mutableStateOf(false) }
+        val ctx = LocalContext.current
         val all = remember { vault.entries.sortedBy { it.title.lowercase() } }
         val matched = remember { all.filter { Match.matches(it, pkg, dom) } }
         var showAll by remember { mutableStateOf(matched.isEmpty()) }
@@ -217,8 +270,26 @@ fun AutofillAuthScreen(vault: Vault, st: Settings, pkg: String, dom: String,
                     }
                 }
             }
+            Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("+ " + stringResource(R.string.title_new_entry))
+            }
             if (!showAll) TextButton(onClick = { showAll = true }) { Text(stringResource(R.string.af_show_all)) }
             TextButton(onClick = onCancel) { Text(stringResource(R.string.btn_cancel)) }
+        }
+        if (adding) {
+            // Prefill the site or app. A browser we cannot verify gets no link at all.
+            val app = if (dom.isEmpty() && !Match.isBrowser(pkg)) pkg else ""
+            val prefill = remember {
+                Entry("", dom.removePrefix("www.").ifEmpty { if (app.isEmpty()) "" else appLabel(ctx, app) }, "", "",
+                    if (dom.isNotEmpty()) "https://$dom" else if (app.isNotEmpty()) "androidapp://$app" else "", "")
+            }
+            EditDialog(vault, null, "", st.clipSec, onDismiss = { adding = false },
+                onSave = { en, ic, ch ->
+                    val sid = vault.upsert(en, ic, ch.add, ch.remove)
+                    if (ch.linkPkg.isNotEmpty()) vault.linkApp(sid, ch.linkPkg)
+                    adding = false
+                    vault.entries.firstOrNull { it.id == sid }?.let { onPick(it, false) }
+                }, prefill = prefill)
         }
     }
 }

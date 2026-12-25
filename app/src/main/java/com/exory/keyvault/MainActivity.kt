@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +52,8 @@ class MainActivity : FragmentActivity() {
     private lateinit var settings: Settings
     private val unlocked = mutableStateOf(false)
     private var stoppedAt = 0L
+    private var seenRevision = 0
+    private val reload = mutableStateOf(0)
     private val pendingView = mutableStateOf<Pair<String, ByteArray>?>(null)
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -119,7 +122,9 @@ class MainActivity : FragmentActivity() {
         setContent {
             AppTheme(settings) {
                 Surface(Modifier.fillMaxSize()) {
-                    App(vault, unlocked, settings, { applySecure() }, { lockNow() })
+                    key(reload.value) {
+                        App(vault, unlocked, settings, { applySecure() }, { lockNow() })
+                    }
                     pendingView.value?.let { pv ->
                         ImportViewDialog(pv.first, onReplace = { importViewed(pv.second) }, onCancel = { pendingView.value = null })
                     }
@@ -136,6 +141,7 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         stoppedAt = SystemClock.elapsedRealtime()
+        seenRevision = vault.revision
         if (settings.lockDelay == 0) lockNow() else Core.scheduleLock(settings.lockDelay)
     }
 
@@ -143,6 +149,8 @@ class MainActivity : FragmentActivity() {
         super.onStart()
         Core.cancelScheduledLock()
         if (unlocked.value && (!vault.isOpen || SystemClock.elapsedRealtime() - stoppedAt >= settings.lockDelay * 1000L)) lockNow()
+        // An entry may have been saved from the autofill screen.
+        else if (vault.revision != seenRevision) reload.value++
     }
 }
 

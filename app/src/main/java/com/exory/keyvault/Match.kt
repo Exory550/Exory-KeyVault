@@ -69,6 +69,8 @@ object Match {
         )
     )
 
+    fun isBrowser(pkg: String): Boolean = pkg in BROWSERS
+
     fun trustedDomain(pkg: String, domain: String, certs: Set<String>): String =
         if (BROWSERS[pkg]?.any { it in certs } == true) domain.trim().lowercase() else ""
 

@@ -43,6 +43,10 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     private var chacha = false
     private var bins: MutableList<ByteArray> = ArrayList()
 
+    /** Bumped on every save so a screen can tell that another screen changed the vault. */
+    var revision = 0
+        private set
+
     var backupKeep = 5
     var backupIntervalMs = 6L * 3600_000L
 
@@ -732,6 +736,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
     }
 
     fun save() {
+        revision++
         val d = doc ?: return
         gcBinaries()
         val copy = parse(serialize(d))
