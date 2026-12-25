@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: gradle
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       androidx:
@@ -11,13 +11,14 @@ updates:
       testing:
         patterns: ["org.junit*", "com.code-intelligence:*", "org.bouncycastle:*"]
     ignore:
-      # Kotlin must move together with composeOptions.kotlinCompilerExtensionVersion.
+      # Major upgrades and Kotlin need coordinated manual changes.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "org.jetbrains.kotlin*"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ["*"]
