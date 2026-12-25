@@ -44,7 +44,6 @@
     <string name="btn_open_url">URL öffnen</string>
     <string name="btn_edit">Bearbeiten</string>
     <string name="btn_delete">Löschen</string>
-    <string name="btn_confirm_delete">Sicher?</string>
     <string name="btn_close">Schließen</string>
     <string name="copied">Kopiert</string>
     <string name="title_new_entry">Neuer Eintrag</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">Die Datei ist abgeschnitten.</string>
     <string name="err_block">Ein Datenblock ist beschädigt.</string>
     <string name="err_inner">Innerer Stream nicht unterstützt (ChaCha20 erforderlich).</string>
-    <string name="btn_pick_icon">Symbolbild wählen</string>
+    <string name="btn_pick_icon">Symbol wählen</string>
     <string name="btn_remove_icon">Symbol entfernen</string>
     <string name="err_icon">Das Bild konnte nicht gelesen werden.</string>
     <string name="gen_mode_chars">Zeichen</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">Löschen</string>
     <string name="cd_remove">Entfernen</string>
     <string name="cd_show_pw">Passwort ein- oder ausblenden</string>
+    <string name="icon_pick_title">Symbol wählen</string>
+    <string name="delete_entry_title">Eintrag löschen?</string>
+    <string name="delete_entry_msg">„%1$s“ wird gelöscht.</string>
+    <string name="tab_standard">Standard</string>
+    <string name="tab_custom">Eigene</string>
+    <string name="btn_pick_image">Bild wählen</string>
 </resources>

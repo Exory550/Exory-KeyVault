@@ -44,7 +44,6 @@
     <string name="btn_open_url">打开网址</string>
     <string name="btn_edit">编辑</string>
     <string name="btn_delete">删除</string>
-    <string name="btn_confirm_delete">确定删除？</string>
     <string name="btn_close">关闭</string>
     <string name="copied">已复制</string>
     <string name="title_new_entry">新建条目</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">文件不完整。</string>
     <string name="err_block">数据块已损坏。</string>
     <string name="err_inner">不支持的内部流（需要 ChaCha20）。</string>
-    <string name="btn_pick_icon">选择图标图片</string>
+    <string name="btn_pick_icon">选择图标</string>
     <string name="btn_remove_icon">移除图标</string>
     <string name="err_icon">无法读取该图片。</string>
     <string name="gen_mode_chars">字符</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">清除</string>
     <string name="cd_remove">移除</string>
     <string name="cd_show_pw">显示或隐藏密码</string>
+    <string name="icon_pick_title">选择图标</string>
+    <string name="delete_entry_title">删除条目？</string>
+    <string name="delete_entry_msg">将删除“%1$s”。</string>
+    <string name="tab_standard">标准</string>
+    <string name="tab_custom">自定义</string>
+    <string name="btn_pick_image">选择图片</string>
 </resources>

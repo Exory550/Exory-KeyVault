@@ -44,7 +44,13 @@ object Totp {
         val p = HashMap<String, String>()
         for (kv in q.split('&')) {
             val i = kv.indexOf('=')
-            if (i > 0) p[kv.substring(0, i).lowercase()] = URLDecoder.decode(kv.substring(i + 1), "UTF-8")
+            if (i <= 0) continue
+            val value = try {
+                URLDecoder.decode(kv.substring(i + 1), "UTF-8")
+            } catch (e: IllegalArgumentException) {
+                return null
+            }
+            p[kv.substring(0, i).lowercase()] = value
         }
         val secret = p["secret"] ?: return null
         val key = base32(secret) ?: return null

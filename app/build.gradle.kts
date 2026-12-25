@@ -44,6 +44,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    testOptions { unitTests.all { it.useJUnitPlatform() } }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
 }
 dependencies {
@@ -54,4 +55,8 @@ dependencies {
     implementation("com.lambdapioneer.argon2kt:argon2kt:1.6.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment:1.6.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.3")
+    testImplementation("com.code-intelligence:jazzer-junit:0.24.0")
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 }

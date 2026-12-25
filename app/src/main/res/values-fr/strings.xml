@@ -44,7 +44,6 @@
     <string name="btn_open_url">Ouvrir l\'URL</string>
     <string name="btn_edit">Modifier</string>
     <string name="btn_delete">Supprimer</string>
-    <string name="btn_confirm_delete">Confirmer ?</string>
     <string name="btn_close">Fermer</string>
     <string name="copied">Copié</string>
     <string name="title_new_entry">Nouvelle entrée</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">Le fichier est tronqué.</string>
     <string name="err_block">Un bloc de données est corrompu.</string>
     <string name="err_inner">Flux interne non pris en charge (ChaCha20 requis).</string>
-    <string name="btn_pick_icon">Choisir une image d\'icône</string>
+    <string name="btn_pick_icon">Choisir une icône</string>
     <string name="btn_remove_icon">Supprimer l\'icône</string>
     <string name="err_icon">Impossible de lire cette image.</string>
     <string name="gen_mode_chars">Caractères</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">Effacer</string>
     <string name="cd_remove">Retirer</string>
     <string name="cd_show_pw">Afficher ou masquer le mot de passe</string>
+    <string name="icon_pick_title">Choisir une icône</string>
+    <string name="delete_entry_title">Supprimer l’entrée ?</string>
+    <string name="delete_entry_msg">« %1$s » sera supprimée.</string>
+    <string name="tab_standard">Standard</string>
+    <string name="tab_custom">Personnalisé</string>
+    <string name="btn_pick_image">Choisir une image</string>
 </resources>

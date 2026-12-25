@@ -32,7 +32,7 @@ data class Entry(
     val fav: Boolean = false, val modified: Long = 0L, val icon: String = "",
     val otp: String = "", val tags: List<String> = emptyList(),
     val extra: List<String> = emptyList(), val groupId: String = "",
-    val attachments: List<Attachment> = emptyList()
+    val attachments: List<Attachment> = emptyList(), val stdIcon: Int = 0
 )
 
 class Vault(private val file: File, private val kdf: Argon2Fn) {
@@ -546,7 +546,8 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         child(e, "CustomIconUUID")?.textContent ?: "",
         otpOf(e), tagList(e), extraUrls(e),
         (e.parentNode as? Element)?.takeIf { it.tagName == "Group" }?.let { gid(it) } ?: "",
-        attachmentsOf(e)
+        attachmentsOf(e),
+        child(e, "IconID")?.textContent?.toIntOrNull() ?: 0
     )
 
     val icons: Map<String, ByteArray>
@@ -664,6 +665,7 @@ class Vault(private val file: File, private val kdf: Argon2Fn) {
         val oldIcon = child(e, "CustomIconUUID")?.textContent ?: ""
         val iconId = if (newIcon != null) addIcon(newIcon) else x.icon
         setIconRef(e, iconId)
+        (child(e, "IconID") ?: el("IconID").also { e.appendChild(it) }).textContent = x.stdIcon.toString()
         val target = groupById(x.groupId) ?: if (x.group.isBlank()) rootGroupEl() else groupEl(x.group)
         if (e.parentNode != target) target.appendChild(e)
         if (oldIcon != iconId) dropIconIfUnused(oldIcon)

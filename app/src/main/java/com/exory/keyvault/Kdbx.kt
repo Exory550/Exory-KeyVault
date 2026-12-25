@@ -2,8 +2,10 @@ package com.exory.keyvault
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.zip.GZIPInputStream
@@ -89,8 +91,8 @@ object Kdbx {
         while (true) {
             val type = bb.get().toInt() and 0xFF
             if (type == 0) break
-            val name = ByteArray(bb.int).also { bb.get(it) }.toString(Charsets.UTF_8)
-            m[name] = ByteArray(bb.int).also { bb.get(it) }
+            val name = take(bb, bb.int).toString(Charsets.UTF_8)
+            m[name] = take(bb, bb.int)
         }
         val uuid = m["\$UUID"] ?: throw KdbxError("kdf")
         val isId = uuid.contentEquals(ARGON2ID)
@@ -101,7 +103,25 @@ object Kdbx {
         return KdfParams(isId, m["S"]!!, u("I").toInt(), mem.toInt(), u("P").toInt())
     }
 
-    fun open(raw: ByteArray, pw: CharArray, kdf: Argon2Fn): Opened? {
+    private fun take(bb: ByteBuffer, n: Int): ByteArray {
+        if (n < 0 || n > bb.remaining()) throw KdbxError("truncated")
+        return ByteArray(n).also { bb.get(it) }
+    }
+
+    /** Returns null for a wrong password; malformed input always raises KdbxError. */
+    fun open(raw: ByteArray, pw: CharArray, kdf: Argon2Fn): Opened? = try {
+        parse(raw, pw, kdf)
+    } catch (e: KdbxError) {
+        throw e
+    } catch (e: RuntimeException) {
+        throw KdbxError("truncated")
+    } catch (e: IOException) {
+        throw KdbxError("truncated")
+    } catch (e: GeneralSecurityException) {
+        throw KdbxError("truncated")
+    }
+
+    private fun parse(raw: ByteArray, pw: CharArray, kdf: Argon2Fn): Opened? {
         if (raw.size < 100 || !raw.copyOfRange(0, 8).contentEquals(SIG)) throw KdbxError("notkdbx")
         val bb = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
         bb.position(8); bb.short
@@ -110,7 +130,7 @@ object Kdbx {
         var cipher = ByteArray(0); var comp = 0; var seed = ByteArray(0); var iv = ByteArray(0); var kdfDict = ByteArray(0)
         while (true) {
             val id = bb.get().toInt() and 0xFF
-            val data = ByteArray(bb.int).also { bb.get(it) }
+            val data = take(bb, bb.int)
             when (id) { 2 -> cipher = data; 3 -> comp = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).int
                 4 -> seed = data; 7 -> iv = data; 11 -> kdfDict = data }
             if (id == 0) break
@@ -144,7 +164,7 @@ object Kdbx {
         var innerId = 0; var innerKey = ByteArray(0); val bins = ArrayList<ByteArray>()
         while (true) {
             val id = pb.get().toInt() and 0xFF
-            val data = ByteArray(pb.int).also { pb.get(it) }
+            val data = take(pb, pb.int)
             when (id) { 1 -> innerId = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).int
                 2 -> innerKey = data; 3 -> bins.add(data) }
             if (id == 0) break

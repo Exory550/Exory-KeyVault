@@ -32,6 +32,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -114,14 +119,16 @@ fun Glyph(g: String, desc: String, size: TextUnit) {
 }
 
 @Composable
-fun EntryAvatar(title: String, bmp: ImageBitmap?, size: Dp = 40.dp) {
+fun EntryAvatar(title: String, bmp: ImageBitmap?, size: Dp = 40.dp, stdIcon: Int = 0) {
     if (bmp != null) {
         Image(bitmap = bmp, contentDescription = null, contentScale = ContentScale.Crop,
             modifier = Modifier.size(size).clip(CircleShape))
     } else {
         Box(Modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center) {
-            Text(title.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
+            val emoji = StdIcons.emoji(stdIcon)
+            if (emoji != null) Text(emoji, fontSize = (size.value * 0.5f).sp, modifier = Modifier.clearAndSetSemantics {})
+            else Text(title.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -284,9 +291,10 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
         delay(250)
         q = query
     }
-    var group by remember { mutableStateOf("") }
-    var onlyFav by remember { mutableStateOf(false) }
-    var tag by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf(Filter()) }
+    val group = filter.group
+    val onlyFav = filter.onlyFav
+    val tag = filter.tag
     var historyFor by remember { mutableStateOf<Entry?>(null) }
     var selected by remember { mutableStateOf<Entry?>(null) }
     var editing by remember { mutableStateOf<Entry?>(null) }
@@ -348,17 +356,17 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                 trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Glyph("✕", stringResource(R.string.cd_clear), 14.sp) } })
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Chip(stringResource(R.string.chip_all), group.isEmpty() && !onlyFav && tag.isEmpty()) { group = ""; onlyFav = false; tag = "" } }
-                item { Chip(stringResource(R.string.chip_fav), onlyFav) { onlyFav = !onlyFav } }
-                items(tree.filter { !it.isRoot }) { g -> Chip(g.path, group == g.id) { group = if (group == g.id) "" else g.id } }
-                items(tags) { t -> Chip("#" + t, tag == t) { tag = if (tag == t) "" else t } }
+                item { Chip(stringResource(R.string.chip_all), filter.isAll) { filter = Filter() } }
+                item { Chip(stringResource(R.string.chip_fav), onlyFav) { filter = filter.toggleFav() } }
+                items(tree.filter { !it.isRoot }) { g -> Chip(g.path, group == g.id) { filter = filter.toggleGroup(g.id) } }
+                items(tags) { t -> Chip("#" + t, tag == t) { filter = filter.toggleTag(t) } }
             }
             Text(stringResource(R.string.entries_count, items.size), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp))
             if (items.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🗝", style = MaterialTheme.typography.displayMedium)
-                    Text(if (q.isEmpty() && group.isEmpty() && !onlyFav && tag.isEmpty()) stringResource(R.string.empty_none)
+                    Text(if (q.isEmpty() && filter.isAll) stringResource(R.string.empty_none)
                          else stringResource(R.string.empty_results))
                 }
             }
@@ -366,7 +374,7 @@ fun ListScreen(vault: Vault, st: Settings, onSettings: () -> Unit, onHealth: () 
                 items(items, key = { it.id }) { e ->
                     Card(Modifier.fillMaxWidth().clickable { selected = e }) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            EntryAvatar(e.title, iconBmp(e.icon), 44.dp)
+                            EntryAvatar(e.title, iconBmp(e.icon), 44.dp, e.stdIcon)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(e.title, style = MaterialTheme.typography.titleMedium)
@@ -460,7 +468,7 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHi
     }
     AlertDialog(onDismissRequest = onClose, title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                EntryAvatar(e.title, bmp, 40.dp)
+                EntryAvatar(e.title, bmp, 40.dp, e.stdIcon)
                 Spacer(Modifier.width(12.dp))
                 Text((if (e.fav) "★ " else "") + e.title)
             }
@@ -510,15 +518,26 @@ fun DetailDialog(e: Entry, clipSec: Int, bmp: ImageBitmap?, histCount: Int, onHi
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onEdit) { Text(stringResource(R.string.btn_edit)) } },
-        dismissButton = {
-            Row {
-                TextButton(onClick = { if (confirm) onDelete() else confirm = true }) {
-                    Text(if (confirm) stringResource(R.string.btn_confirm_delete) else stringResource(R.string.btn_delete))
-                }
+        confirmButton = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.btn_edit)) }
                 TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) }
+                TextButton(onClick = { confirm = true }) {
+                    Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error)
+                }
             }
         })
+    if (confirm) {
+        AlertDialog(onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.delete_entry_title)) },
+            text = { Text(stringResource(R.string.delete_entry_msg, e.title)) },
+            confirmButton = {
+                TextButton(onClick = { confirm = false; onDelete() }) {
+                    Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.btn_cancel)) } })
+    }
 }
 
 class AttachChanges(val add: List<Pair<String, ByteArray>>, val remove: Set<String>, val linkPkg: String = "")
@@ -555,6 +574,8 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
     var iconCleared by remember { mutableStateOf(false) }
     var iconErr by remember { mutableStateOf(false) }
     var showApps by remember { mutableStateOf(false) }
+    var showIcons by remember { mutableStateOf(false) }
+    var stdIcon by remember { mutableIntStateOf(initial?.stdIcon ?: 0) }
     var linkPkg by remember { mutableStateOf("") }
     var newFiles by remember { mutableStateOf<List<Pair<String, ByteArray>>>(emptyList()) }
     var removedFiles by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -597,17 +618,14 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    EntryAvatar(title.ifBlank { "?" }, preview, 56.dp)
+                    EntryAvatar(title.ifBlank { "?" }, preview, 56.dp, stdIcon)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+                        TextButton(onClick = { showIcons = true }) {
                             Text(stringResource(R.string.btn_pick_icon))
                         }
-                        TextButton(onClick = { showApps = true }) {
-                            Text(stringResource(R.string.btn_pick_app))
-                        }
-                        if (preview != null) {
-                            TextButton(onClick = { newIcon = null; iconCleared = true }) {
+                        if (preview != null || StdIcons.emoji(stdIcon) != null) {
+                            TextButton(onClick = { newIcon = null; iconCleared = true; stdIcon = 0 }) {
                                 Text(stringResource(R.string.btn_remove_icon))
                             }
                         }
@@ -618,12 +636,14 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                 OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.f_user)) }, singleLine = true)
                 OutlinedTextField(pass, { pass = it }, label = { Text(stringResource(R.string.f_password)) }, singleLine = true,
                     visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
                     trailingIcon = { TextButton(onClick = { showPw = !showPw }) { Glyph(if (showPw) "🙈" else "👁", stringResource(R.string.cd_show_pw), 16.sp) } })
                 StrengthBar(pass)
                 TextButton(onClick = { showGen = true }) { Text(stringResource(R.string.btn_generate)) }
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true)
                 OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.f_notes)) })
                 OutlinedTextField(otp, { otp = it }, label = { Text(stringResource(R.string.f_totp)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
                     isError = !otpValid)
                 if (!otpValid) Text(stringResource(R.string.err_totp), color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(tagsText, { tagsText = it }, label = { Text(stringResource(R.string.f_tags)) }, singleLine = true)
@@ -666,12 +686,20 @@ fun EditDialog(vault: Vault, initial: Entry?, defaultGroup: String, clipSec: Int
                         "", fav,
                         icon = if (iconCleared) "" else (initial?.icon ?: ""),
                         otp = if (otp.isBlank()) "" else (Totp.uri(otp, title.trim()) ?: ""),
-                        tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }, groupId = gid),
+                        tags = tagsText.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }, groupId = gid,
+                        stdIcon = stdIcon),
                     newIcon, AttachChanges(newFiles, removedFiles, linkPkg))
             }) { Text(stringResource(R.string.btn_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } })
     if (showGen) GeneratorDialog(vault, clipSec, { pass = it }) { showGen = false }
+    if (showIcons) {
+        IconPickerDialog(stdIcon,
+            onStandard = { id -> stdIcon = id; newIcon = null; iconCleared = true; iconErr = false; showIcons = false },
+            onImage = { showIcons = false; picker.launch(arrayOf("image/*")) },
+            onApp = { showIcons = false; showApps = true },
+            onClose = { showIcons = false })
+    }
     if (showApps) {
         AppIconPickerDialog(
             onPick = { data, label, pkg ->
@@ -819,6 +847,39 @@ fun HistoryDialog(items: List<Entry>, clipSec: Int, onUse: (Entry) -> Unit, onCl
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_close)) } })
+}
+
+@Composable
+fun IconPickerDialog(current: Int, onStandard: (Int) -> Unit, onImage: () -> Unit, onApp: () -> Unit, onClose: () -> Unit) {
+    var tab by remember { mutableIntStateOf(0) }
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.icon_pick_title)) },
+        text = {
+            Column {
+                TabRow(selectedTabIndex = tab) {
+                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_standard)) })
+                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_custom)) })
+                }
+                Spacer(Modifier.height(12.dp))
+                if (tab == 0) {
+                    LazyVerticalGrid(GridCells.Adaptive(52.dp), Modifier.height(280.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(StdIcons.all, key = { it.first }) { (id, emoji) ->
+                            val bg = if (id == current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(bg).clickable { onStandard(id) },
+                                contentAlignment = Alignment.Center) {
+                                Text(emoji, fontSize = 26.sp)
+                            }
+                        }
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth().height(280.dp)) {
+                        TextButton(onClick = onImage) { Text(stringResource(R.string.btn_pick_image)) }
+                        TextButton(onClick = onApp) { Text(stringResource(R.string.btn_pick_app)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.btn_cancel)) } })
 }
 
 @Composable

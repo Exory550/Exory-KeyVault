@@ -193,6 +193,7 @@ fun copySecret(ctx: Context, text: String, clearSec: Int) {
     if (clearSec > 0) {
         Handler(Looper.getMainLooper()).postDelayed({
             if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip()
+            else cm.setPrimaryClip(ClipData.newPlainText("", ""))
         }, clearSec * 1000L)
     }
 }

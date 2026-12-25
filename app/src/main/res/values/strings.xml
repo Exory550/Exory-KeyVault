@@ -44,7 +44,6 @@
     <string name="btn_open_url">Open URL</string>
     <string name="btn_edit">Edit</string>
     <string name="btn_delete">Delete</string>
-    <string name="btn_confirm_delete">Sure?</string>
     <string name="btn_close">Close</string>
     <string name="copied">Copied</string>
     <string name="title_new_entry">New entry</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">The file is truncated.</string>
     <string name="err_block">A data block is corrupted.</string>
     <string name="err_inner">Unsupported inner stream (ChaCha20 required).</string>
-    <string name="btn_pick_icon">Choose icon image</string>
+    <string name="btn_pick_icon">Choose icon</string>
     <string name="btn_remove_icon">Remove icon</string>
     <string name="err_icon">Couldn\'t read that image.</string>
     <string name="gen_mode_chars">Characters</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">Clear</string>
     <string name="cd_remove">Remove</string>
     <string name="cd_show_pw">Show or hide password</string>
+    <string name="icon_pick_title">Choose icon</string>
+    <string name="delete_entry_title">Delete entry?</string>
+    <string name="delete_entry_msg">“%1$s” will be deleted.</string>
+    <string name="tab_standard">Standard</string>
+    <string name="tab_custom">Custom</string>
+    <string name="btn_pick_image">Choose image</string>
 </resources>

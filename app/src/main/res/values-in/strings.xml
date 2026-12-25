@@ -44,7 +44,6 @@
     <string name="btn_open_url">Buka URL</string>
     <string name="btn_edit">Edit</string>
     <string name="btn_delete">Hapus</string>
-    <string name="btn_confirm_delete">Yakin hapus?</string>
     <string name="btn_close">Tutup</string>
     <string name="copied">Disalin</string>
     <string name="title_new_entry">Entri baru</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">File terpotong.</string>
     <string name="err_block">Blok data rusak.</string>
     <string name="err_inner">Stream dalam tidak didukung (butuh ChaCha20).</string>
-    <string name="btn_pick_icon">Pilih gambar ikon</string>
+    <string name="btn_pick_icon">Pilih ikon</string>
     <string name="btn_remove_icon">Hapus ikon</string>
     <string name="err_icon">Gambar tidak bisa dibaca.</string>
     <string name="gen_mode_chars">Karakter</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">Hapus teks</string>
     <string name="cd_remove">Buang</string>
     <string name="cd_show_pw">Tampilkan atau sembunyikan password</string>
+    <string name="icon_pick_title">Pilih ikon</string>
+    <string name="delete_entry_title">Hapus entri?</string>
+    <string name="delete_entry_msg">“%1$s” akan dihapus.</string>
+    <string name="tab_standard">Standar</string>
+    <string name="tab_custom">Kustom</string>
+    <string name="btn_pick_image">Pilih gambar</string>
 </resources>

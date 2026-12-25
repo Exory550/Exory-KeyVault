@@ -44,7 +44,6 @@
     <string name="btn_open_url">فتح الرابط</string>
     <string name="btn_edit">تعديل</string>
     <string name="btn_delete">حذف</string>
-    <string name="btn_confirm_delete">هل أنت متأكد؟</string>
     <string name="btn_close">إغلاق</string>
     <string name="copied">تم النسخ</string>
     <string name="title_new_entry">إدخال جديد</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">الملف مقطوع.</string>
     <string name="err_block">كتلة بيانات تالفة.</string>
     <string name="err_inner">التدفق الداخلي غير مدعوم (يتطلب ⁦ChaCha20⁩).</string>
-    <string name="btn_pick_icon">اختيار صورة الأيقونة</string>
+    <string name="btn_pick_icon">اختيار أيقونة</string>
     <string name="btn_remove_icon">إزالة الأيقونة</string>
     <string name="err_icon">تعذّرت قراءة الصورة.</string>
     <string name="gen_mode_chars">أحرف</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">مسح</string>
     <string name="cd_remove">إزالة</string>
     <string name="cd_show_pw">إظهار أو إخفاء كلمة المرور</string>
+    <string name="icon_pick_title">اختيار أيقونة</string>
+    <string name="delete_entry_title">حذف الإدخال؟</string>
+    <string name="delete_entry_msg">سيتم حذف «%1$s».</string>
+    <string name="tab_standard">قياسية</string>
+    <string name="tab_custom">مخصصة</string>
+    <string name="btn_pick_image">اختيار صورة</string>
 </resources>

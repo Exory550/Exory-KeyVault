@@ -125,7 +125,7 @@ class KeyVaultAutofillService : AutofillService() {
         }
         val intent = Intent(this, AutofillAuthActivity::class.java)
         intent.putExtra("pkg", f.pkg)
-        intent.putExtra("dom", Match.trustedDomain(f.pkg, f.domain))
+        intent.putExtra("dom", Match.trustedDomain(f.pkg, f.domain, signingCerts(this, f.pkg)))
         f.user?.let { intent.putExtra("uid", it) }
         f.pass?.let { intent.putExtra("pid", it) }
         val flags = PendingIntent.FLAG_CANCEL_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)

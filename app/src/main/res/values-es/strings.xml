@@ -44,7 +44,6 @@
     <string name="btn_open_url">Abrir URL</string>
     <string name="btn_edit">Editar</string>
     <string name="btn_delete">Eliminar</string>
-    <string name="btn_confirm_delete">¿Seguro?</string>
     <string name="btn_close">Cerrar</string>
     <string name="copied">Copiado</string>
     <string name="title_new_entry">Nueva entrada</string>
@@ -116,7 +115,7 @@
     <string name="err_truncated">El archivo está truncado.</string>
     <string name="err_block">Un bloque de datos está dañado.</string>
     <string name="err_inner">Flujo interno no admitido (se requiere ChaCha20).</string>
-    <string name="btn_pick_icon">Elegir imagen de icono</string>
+    <string name="btn_pick_icon">Elegir icono</string>
     <string name="btn_remove_icon">Quitar icono</string>
     <string name="err_icon">No se pudo leer esa imagen.</string>
     <string name="gen_mode_chars">Caracteres</string>
@@ -211,4 +210,10 @@
     <string name="cd_clear">Borrar</string>
     <string name="cd_remove">Quitar</string>
     <string name="cd_show_pw">Mostrar u ocultar contraseña</string>
+    <string name="icon_pick_title">Elegir icono</string>
+    <string name="delete_entry_title">¿Eliminar entrada?</string>
+    <string name="delete_entry_msg">Se eliminará «%1$s».</string>
+    <string name="tab_standard">Estándar</string>
+    <string name="tab_custom">Personalizado</string>
+    <string name="btn_pick_image">Elegir imagen</string>
 </resources>
