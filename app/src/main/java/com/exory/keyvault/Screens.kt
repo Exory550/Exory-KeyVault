@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -225,7 +226,8 @@ fun LockScreen(vault: Vault, st: Settings, onOk: () -> Unit) {
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("🔐", style = MaterialTheme.typography.displayMedium)
+        Image(painterResource(R.drawable.ic_launcher_art), contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.size(112.dp).clip(RoundedCornerShape(26.dp)))
         Text("Exory KeyVault", style = MaterialTheme.typography.headlineMedium)
         Text(if (isNew) stringResource(R.string.lock_create_vault) else stringResource(R.string.lock_enter_master), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))

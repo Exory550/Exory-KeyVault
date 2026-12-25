@@ -2,6 +2,7 @@
 
 ## 1.0.0-beta.1
 
+- New app icon
 - Standard icon set (24 icons) and a two-tab icon picker
 - Delete now asks for confirmation; buttons are ordered Edit, Close, Delete
 - Fixed: favorites, group and tag filters no longer combine
