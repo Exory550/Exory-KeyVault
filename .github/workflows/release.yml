@@ -50,7 +50,7 @@ jobs:
           "$APKSIGNER" verify --print-certs "ExoryKeyVault-$VERSION.apk" | grep -i "SHA-256" | head -1 > ../cert-line.txt
           cd ..
           SHA="$(cut -d' ' -f1 "dist/ExoryKeyVault-$VERSION.apk.sha256")"
-          CERT="$(cut -d: -f2- cert-line.txt | tr -d ' ')"
+          CERT="$(sed "s/.*: //" cert-line.txt | tr -d ' ')"
           {
             echo "## Exory KeyVault $VERSION"
             echo
