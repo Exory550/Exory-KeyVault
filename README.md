@@ -71,6 +71,10 @@ Tags containing a hyphen (for example `-beta.1`) are marked as pre-releases auto
 
 Vaults from KeePassXC or KeePassDX can be imported (KDBX 4 only), and the reverse works too. Favorites are stored as the `favorit` tag, icons as custom icons, TOTP as the `otp` field, and app links as `KP2A_URL_n` fields (`androidapp://package.name`).
 
+## Development
+
+Parts of this app were developed with the help of Claude, an AI assistant by Anthropic. Changes are tested by the maintainer.
+
 ## License
 
 GPL-3.0-only. Copyright (C) 2026 Exory550. Third-party components are listed in `THIRD_PARTY.md`.
