@@ -7,3 +7,8 @@ build/
 local.properties
 .idea/
 .cifuzz-corpus/
+
+*.jks
+*.keystore
+*.p12
+keystore.properties
