@@ -78,3 +78,12 @@ Parts of this app were developed with the help of Claude, an AI assistant by Ant
 ## License
 
 GPL-3.0-only. Copyright (C) 2026 Exory550. Third-party components are listed in `THIRD_PARTY.md`.
+
+## Support the project
+
+If you find this project useful, you can support its development. Thank you!
+
+- [SociaBuzz](https://sociabuzz.com/exory/tribe)
+- [Saweria](https://saweria.co/exory)
+
+Donations are voluntary and unlock no extra features.
