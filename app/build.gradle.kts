@@ -56,8 +56,8 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment:1.6.2")
     implementation("androidx.autofill:autofill:1.1.0")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.3")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.3")
-    testImplementation("com.code-intelligence:jazzer-junit:0.24.0")
-    testImplementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.14.5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.5")
+    testImplementation("com.code-intelligence:jazzer-junit:0.30.0")
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }
